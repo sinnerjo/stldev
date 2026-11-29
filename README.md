@@ -29,6 +29,7 @@ All guides live at [stldev.com/guides](https://stldev.com/guides/).
 * [Moving from Rec to Competitive Club Soccer](https://stldev.com/guides/recreational-to-competitive-club-soccer/)
 * [Behavior and Effort in Youth Soccer](https://stldev.com/guides/youth-soccer-behavior-and-effort/)
 * [In Game Coaching](https://stldev.com/guides/in-game-coaching-youth-soccer/)
+* [The Offside Rule Explained, with video](https://stldev.com/guides/offside-rule-explained-youth-soccer/)
 
 ## How it's built
 

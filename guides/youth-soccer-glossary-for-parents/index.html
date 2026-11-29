@@ -9,7 +9,7 @@
 <!-- SEO -->
 <meta name="description" content="Offside, marking, overlap, build out line. A plain glossary of the soccer terms parents hear on the sideline, checked against the actual rules." />
 <link rel="canonical" href="https://stldev.com/guides/youth-soccer-glossary-for-parents/" />
-<meta name="robots" content="index, follow, max-image-preview:large" />
+<meta name="robots" content="index, follow, max-image-preview:large, max-video-preview:-1" />
 <meta name="author" content="Joseph Warren" />
 <meta name="theme-color" content="#0a1f0e" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230a1f0e'/%3E%3Ccircle cx='32' cy='32' r='18' fill='none' stroke='%23b8f20a' stroke-width='5'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%23f97316'/%3E%3C/svg%3E" />
@@ -21,19 +21,23 @@
 <meta property="og:description" content="Offside actually explained, plus every other term coaches, referees and other parents use that you have nodded along to without knowing." />
 <meta property="og:url" content="https://stldev.com/guides/youth-soccer-glossary-for-parents/" />
 <meta property="og:locale" content="en_US" />
-<meta property="og:image" content="https://stldev.com/subgo/icon-512.png" />
-<meta property="og:image:width" content="512" />
-<meta property="og:image:height" content="512" />
-<meta property="og:image:alt" content="SubGo app icon" />
+<meta property="og:image" content="https://stldev.com/guides/youth-soccer-glossary-for-parents/og-image.jpg" />
+<meta property="og:image:width" content="1280" />
+<meta property="og:image:height" content="720" />
+<meta property="og:image:alt" content="Animated title card reading Soccer Terms in Motion" />
+<meta property="og:video" content="https://stldev.com/guides/youth-soccer-glossary-for-parents/glossary-explained.mp4" />
+<meta property="og:video:type" content="video/mp4" />
+<meta property="og:video:width" content="1280" />
+<meta property="og:video:height" content="720" />
 <meta property="article:published_time" content="2026-09-24" />
-<meta property="article:modified_time" content="2026-10-19" />
+<meta property="article:modified_time" content="2026-11-29" />
 <meta property="article:author" content="Joseph Warren" />
 
 <!-- Twitter / X -->
-<meta name="twitter:card" content="summary" />
+<meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="The Soccer Parent Glossary: Every Term You Nod Along To" />
 <meta name="twitter:description" content="Offside actually explained, plus every other term coaches, referees and other parents use that you have nodded along to without knowing." />
-<meta name="twitter:image" content="https://stldev.com/subgo/icon-512.png" />
+<meta name="twitter:image" content="https://stldev.com/guides/youth-soccer-glossary-for-parents/og-image.jpg" />
 
 <!-- Structured data -->
 <script type="application/ld+json">
@@ -46,9 +50,9 @@
       "headline": "The Youth Soccer Glossary for Parents: Every Term You Have Nodded Along To",
       "description": "Offside, marking, overlap, build out line. A plain glossary of the soccer terms parents hear on the sideline, checked against the actual rules.",
       "datePublished": "2026-09-24",
-      "dateModified": "2026-10-19",
+      "dateModified": "2026-11-29",
       "inLanguage": "en-US",
-      "image": "https://stldev.com/subgo/icon-512.png",
+      "image": "https://stldev.com/guides/youth-soccer-glossary-for-parents/og-image.jpg",
       "mainEntityOfPage": "https://stldev.com/guides/youth-soccer-glossary-for-parents/",
       "author": {
         "@type": "Person",
@@ -65,11 +69,23 @@
         "Soccer rules",
         "Parent education"
       ],
+      "video": { "@id": "https://stldev.com/guides/youth-soccer-glossary-for-parents/#video" },
       "mentions": {
         "@type": "SoftwareApplication",
         "name": "MatchTap",
         "url": "https://stldev.com/matchtap/"
       }
+    },
+    {
+      "@type": "VideoObject",
+      "@id": "https://stldev.com/guides/youth-soccer-glossary-for-parents/#video",
+      "name": "Soccer Terms in Motion: Ten Sideline Words Shown, Not Explained",
+      "description": "An animated explainer of ten soccer terms parents hear on the sideline: marking, overlap, give and go, through ball, third man run, switch, press, transition and counter attack, goal kick versus corner kick, and the build out line.",
+      "thumbnailUrl": ["https://stldev.com/guides/youth-soccer-glossary-for-parents/poster.jpg", "https://stldev.com/guides/youth-soccer-glossary-for-parents/og-image.jpg"],
+      "uploadDate": "2026-11-29",
+      "duration": "PT2M30S",
+      "contentUrl": "https://stldev.com/guides/youth-soccer-glossary-for-parents/glossary-explained.mp4",
+      "inLanguage": "en-US"
     },
     {
       "@type": "BreadcrumbList",
@@ -397,6 +413,14 @@
   .diagram-fig svg { width: 100%; height: auto; display: block; }
   .diagram-fig figcaption { margin-top: 10px; font-size: 0.86rem; line-height: 1.55; color: var(--body); }
   .diagram-wide { grid-template-columns: minmax(0, 520px); }
+
+  /* video */
+  .video-wrap { margin: 24px 0 0; border: 1px solid rgba(184,242,10,0.25); background: #000; }
+  .video-wrap video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: #000; }
+  .video-wrap figcaption { padding: 10px 14px; background: var(--turf); font-family: 'DM Mono', monospace; font-size: 0.7rem; letter-spacing: 0.1em; color: var(--muted); }
+  .chapters { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .chapters button { font-family: 'DM Mono', monospace; font-size: 0.72rem; letter-spacing: 0.06em; color: var(--chalk); background: var(--terminal); border: 1px solid rgba(184,242,10,0.25); padding: 8px 12px; cursor: pointer; transition: border-color 0.2s, color 0.2s; }
+  .chapters button:hover, .chapters button:focus-visible { border-color: var(--lime); color: var(--lime); outline: none; }
 </style>
 </head>
 <body>
@@ -418,14 +442,41 @@
 
   <article>
     <h1>The Youth Soccer Glossary for Parents: <span class="accent">Every Term You Have Nodded Along To</span></h1>
-    <p class="byline">By Joseph Warren &middot; Youth soccer coach and creator of MatchTap &middot; September 24, 2026, updated October 19, 2026 &middot; 11 min read</p>
-    <p class="note" style="margin-top:10px;">How this guide was made: researched and drafted with an AI assistant, checked against the sources listed at the bottom, and reviewed and approved by Joseph Warren, a youth soccer coach.</p>
+    <p class="byline">By Joseph Warren &middot; Youth soccer coach and creator of MatchTap &middot; September 24, 2026, updated November 29, 2026 &middot; 12 min read</p>
+    <p class="note" style="margin-top:10px;">How this guide was made: researched and drafted with an AI assistant, checked against the sources listed at the bottom, and reviewed and approved by Joseph Warren, a youth soccer coach. The video was animated with an AI assistant from the same checked definitions.</p>
 
     <p class="lead">Someone yells "overlap" and every parent on the bench nods like it means something. A flag goes up for offside and half the sideline groans without knowing why. You do not need a coaching license to follow a youth soccer game, but you do need the words. This is the glossary we wish someone had handed us at our first game, checked against the actual rule book rather than sideline folklore.</p>
 
     <div class="callout">
       <span class="label">Who this guide is for</span>
       <p>Parents who are new to soccer, or who have been coming to games for years and would still like someone to finally explain offside. Where a rule comes from an actual rule book, we say so and quote it. Where a term is just common soccer language with no official definition, we say that too.</p>
+    </div>
+
+    <h2 id="video"><span class="tag">Watch first</span>The video: ten sideline words in motion</h2>
+
+    <p>Some of these words are easier to see than to read. The video has no narration. Every point is a caption on screen, so it works on a phone at the field with the sound off. Blue attacks to the right, red defends, and yellow is the goalkeeper. The tactical words in it have no rule book entry and coaches sometimes use them differently, so if your child's coach uses one another way, trust the coach. Offside has its own video in our <a href="../offside-rule-explained-youth-soccer/">offside guide</a>.</p>
+
+    <figure class="video-wrap">
+      <video id="glossary-video" controls preload="metadata" playsinline poster="poster.jpg">
+        <source src="glossary-explained.mp4" type="video/mp4" />
+        Your browser does not play this video. <a href="glossary-explained.mp4">Download the video</a> instead.
+      </video>
+      <figcaption>Soccer Terms in Motion, 2 minutes 30 seconds. Tap a chapter to jump to it.</figcaption>
+    </figure>
+
+    <div class="chapters" role="list">
+      <button type="button" data-t="0">0:00 Intro</button>
+      <button type="button" data-t="5">0:05 Marking</button>
+      <button type="button" data-t="22">0:22 Overlap</button>
+      <button type="button" data-t="34">0:34 Give and go</button>
+      <button type="button" data-t="46">0:46 Through ball</button>
+      <button type="button" data-t="58">0:58 Third man run</button>
+      <button type="button" data-t="72">1:12 Switch</button>
+      <button type="button" data-t="83">1:23 Press</button>
+      <button type="button" data-t="97">1:37 Transition and counter attack</button>
+      <button type="button" data-t="112">1:52 Goal kick or corner kick</button>
+      <button type="button" data-t="127">2:07 Build out line</button>
+      <button type="button" data-t="142">2:22 Wrap up</button>
     </div>
 
     <h2 id="offside"><span class="tag">The one everyone fakes understanding</span>Offside, actually explained</h2>
@@ -551,6 +602,21 @@
   <p>stldev.com &middot; St. Louis Soccer Software</p>
   <p>&copy; 2026 Joseph Warren &middot; STLDev &middot; stldev.com</p>
 </footer>
+
+<script>
+  (function () {
+    var v = document.getElementById('glossary-video');
+    if (!v) return;
+    document.querySelectorAll('.chapters button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        v.currentTime = parseFloat(b.getAttribute('data-t'));
+        v.play();
+        v.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        if (window.gtag) gtag('event', 'video_chapter', { chapter: b.textContent });
+      });
+    });
+  })();
+</script>
 
 </body>
 </html>

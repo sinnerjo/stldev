@@ -9,7 +9,7 @@
 <!-- SEO -->
 <meta name="description" content="Pick your 11v11 formation first, then build backwards. Suggested formations for 4v4, 7v7, 9v9 and 11v11, with benefits and downsides for each." />
 <link rel="canonical" href="https://stldev.com/guides/youth-soccer-formations-by-age/" />
-<meta name="robots" content="index, follow, max-image-preview:large" />
+<meta name="robots" content="index, follow, max-image-preview:large, max-video-preview:-1" />
 <meta name="author" content="Joseph Warren" />
 <meta name="theme-color" content="#0a1f0e" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230a1f0e'/%3E%3Ccircle cx='32' cy='32' r='18' fill='none' stroke='%23b8f20a' stroke-width='5'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%23f97316'/%3E%3C/svg%3E" />
@@ -21,19 +21,23 @@
 <meta property="og:description" content="Choose the 11v11 shape you want, then work backwards to the 9v9, 7v7 and small sided formations that prepare players for it." />
 <meta property="og:url" content="https://stldev.com/guides/youth-soccer-formations-by-age/" />
 <meta property="og:locale" content="en_US" />
-<meta property="og:image" content="https://stldev.com/subgo/icon-512.png" />
-<meta property="og:image:width" content="512" />
-<meta property="og:image:height" content="512" />
-<meta property="og:image:alt" content="SubGo app icon" />
+<meta property="og:image" content="https://stldev.com/guides/youth-soccer-formations-by-age/og-image.jpg" />
+<meta property="og:image:width" content="1280" />
+<meta property="og:image:height" content="720" />
+<meta property="og:image:alt" content="Animated soccer field with the word FORMATIONS and a 4-3-3 shape" />
+<meta property="og:video" content="https://stldev.com/guides/youth-soccer-formations-by-age/formations-explained.mp4" />
+<meta property="og:video:type" content="video/mp4" />
+<meta property="og:video:width" content="1280" />
+<meta property="og:video:height" content="720" />
 <meta property="article:published_time" content="2026-09-20" />
-<meta property="article:modified_time" content="2026-10-19" />
+<meta property="article:modified_time" content="2026-11-29" />
 <meta property="article:author" content="Joseph Warren" />
 
 <!-- Twitter / X -->
-<meta name="twitter:card" content="summary" />
+<meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="Youth Soccer Formations by Age: Start With Your 11v11 Shape, Then Build Backwards" />
 <meta name="twitter:description" content="Choose the 11v11 shape you want, then work backwards to the 9v9, 7v7 and small sided formations that prepare players for it." />
-<meta name="twitter:image" content="https://stldev.com/subgo/icon-512.png" />
+<meta name="twitter:image" content="https://stldev.com/guides/youth-soccer-formations-by-age/og-image.jpg" />
 
 <!-- Structured data -->
 <script type="application/ld+json">
@@ -46,9 +50,9 @@
       "headline": "Youth Soccer Formations by Age: Start With Your 11v11 Shape, Then Build Backwards",
       "description": "Suggested youth soccer formations for 4v4, 7v7, 9v9 and 11v11, with benefits, downsides, and three pathways that build backwards from your preferred 11v11 shape.",
       "datePublished": "2026-09-20",
-      "dateModified": "2026-10-19",
+      "dateModified": "2026-11-29",
       "inLanguage": "en-US",
-      "image": "https://stldev.com/subgo/icon-512.png",
+      "image": "https://stldev.com/guides/youth-soccer-formations-by-age/og-image.jpg",
       "mainEntityOfPage": "https://stldev.com/guides/youth-soccer-formations-by-age/",
       "author": {
         "@type": "Person",
@@ -69,7 +73,19 @@
         "@type": "SoftwareApplication",
         "name": "SubGo",
         "url": "https://stldev.com/subgo/"
-      }
+      },
+      "video": { "@id": "https://stldev.com/guides/youth-soccer-formations-by-age/#video" }
+    },
+    {
+      "@type": "VideoObject",
+      "@id": "https://stldev.com/guides/youth-soccer-formations-by-age/#video",
+      "name": "Youth Soccer Formations: Build Backwards From 11v11",
+      "description": "An animated explainer of youth soccer formations: 3v3 and 4v4 shapes, the 3-2-1 at 7v7, the 3-2-3 at 9v9, the 4-3-3 at 11v11, how a shape moves with the ball, rotating players through lines, and the 4-4-2 and 4-2-3-1 alternatives.",
+      "thumbnailUrl": ["https://stldev.com/guides/youth-soccer-formations-by-age/poster.jpg", "https://stldev.com/guides/youth-soccer-formations-by-age/og-image.jpg"],
+      "uploadDate": "2026-11-29",
+      "duration": "PT2M40S",
+      "contentUrl": "https://stldev.com/guides/youth-soccer-formations-by-age/formations-explained.mp4",
+      "inLanguage": "en-US"
     },
     {
       "@type": "BreadcrumbList",
@@ -390,6 +406,14 @@
     .cols { grid-template-columns: 1fr; gap: 6px; }
     .table-wrap.wide table { min-width: 620px; }
   }
+
+  /* video */
+  .video-wrap { margin: 24px 0 0; border: 1px solid rgba(184,242,10,0.25); background: #000; }
+  .video-wrap video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: #000; }
+  .video-wrap figcaption { padding: 10px 14px; background: var(--turf); font-family: 'DM Mono', monospace; font-size: 0.7rem; letter-spacing: 0.1em; color: var(--muted); }
+  .chapters { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .chapters button { font-family: 'DM Mono', monospace; font-size: 0.72rem; letter-spacing: 0.06em; color: var(--chalk); background: var(--terminal); border: 1px solid rgba(184,242,10,0.25); padding: 8px 12px; cursor: pointer; transition: border-color 0.2s, color 0.2s; }
+  .chapters button:hover, .chapters button:focus-visible { border-color: var(--lime); color: var(--lime); outline: none; }
 </style>
 </head>
 <body>
@@ -411,8 +435,8 @@
 
   <article>
     <h1>Youth Soccer Formations by Age: <span class="accent">Start With Your 11v11 Shape, Then Build Backwards</span></h1>
-    <p class="byline">By Joseph Warren &middot; Youth soccer coach and creator of SubGo &middot; September 20, 2026, updated October 19, 2026 &middot; 18 min read</p>
-    <p class="note" style="margin-top:10px;">How this guide was made: researched and drafted with an AI assistant, checked against the sources listed at the bottom, and reviewed and approved by Joseph Warren, a youth soccer coach.</p>
+    <p class="byline">By Joseph Warren &middot; Youth soccer coach and creator of SubGo &middot; September 20, 2026, updated November 29, 2026 &middot; 18 min read</p>
+    <p class="note" style="margin-top:10px;">How this guide was made: researched and drafted with an AI assistant, checked against the sources listed at the bottom, and reviewed and approved by Joseph Warren, a youth soccer coach. The video was animated with an AI assistant from the same checked shapes.</p>
 
     <p class="lead">Most coaches pick a formation by looking at the players they have this season. We suggest working the other way. Decide which 11v11 shape you want your players to be comfortable in by U13, then build backwards so that 9v9, 7v7 and the small sided games before it each teach the roles that shape needs. When it works, a player who moves up a format is learning something new, not starting over.</p>
 
@@ -430,6 +454,30 @@
         <li><strong>Keep a shape for several games,</strong> and rotate every child through its spots.</li>
         <li><strong>Choose from your players, not from a pro team.</strong> The 4-4-2 is the simplest to teach, the 4-3-3 the usual default at U13, and the 4-2-3-1 the most demanding.</li>
       </ul>
+    </div>
+
+    <h2 id="video"><span class="tag">Watch first</span>The video: formations in under three minutes</h2>
+
+    <p>The video has no narration. Every point is a caption on screen, so it works on a phone at the field with the sound off. Blue players are your team and attack to the right, yellow is the goalkeeper, and the red team appears in the section on how a shape moves. It shows the U.S. Soccer path from the guide below, then the 4-4-2 and 4-2-3-1 alternatives. Real players move far more than dots do, so treat it as a teaching picture, not a tactics board.</p>
+
+    <figure class="video-wrap">
+      <video id="formations-video" controls preload="metadata" playsinline poster="poster.jpg">
+        <source src="formations-explained.mp4" type="video/mp4" />
+        Your browser does not play this video. <a href="formations-explained.mp4">Download the video</a> instead.
+      </video>
+      <figcaption>Formations, Build Backwards, 2 minutes 40 seconds. Tap a chapter to jump to it.</figcaption>
+    </figure>
+
+    <div class="chapters" role="list">
+      <button type="button" data-t="0">0:00 Intro</button>
+      <button type="button" data-t="6">0:06 3v3 and 4v4</button>
+      <button type="button" data-t="30">0:30 7v7: 3-2-1</button>
+      <button type="button" data-t="46">0:46 9v9: 3-2-3</button>
+      <button type="button" data-t="59">0:59 11v11: 4-3-3</button>
+      <button type="button" data-t="79">1:19 The shape moves</button>
+      <button type="button" data-t="94">1:34 Rotating players</button>
+      <button type="button" data-t="114">1:54 Three destinations</button>
+      <button type="button" data-t="144">2:24 Before you pick</button>
     </div>
 
     <h2 id="ground-rules"><span class="tag">Before you pick a shape</span>Four ground rules</h2>
@@ -840,6 +888,21 @@
   <p>stldev.com &middot; St. Louis Soccer Software</p>
   <p>&copy; 2026 Joseph Warren &middot; STLDev &middot; stldev.com</p>
 </footer>
+
+<script>
+  (function () {
+    var v = document.getElementById('formations-video');
+    if (!v) return;
+    document.querySelectorAll('.chapters button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        v.currentTime = parseFloat(b.getAttribute('data-t'));
+        v.play();
+        v.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        if (window.gtag) gtag('event', 'video_chapter', { chapter: b.textContent });
+      });
+    });
+  })();
+</script>
 
 </body>
 </html>

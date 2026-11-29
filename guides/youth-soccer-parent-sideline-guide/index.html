@@ -9,7 +9,7 @@
 <!-- SEO -->
 <meta name="description" content="What to say and what to skip at your child's soccer game and on the car ride home. Positive sideline tips for parents, backed by research." />
 <link rel="canonical" href="https://stldev.com/guides/youth-soccer-parent-sideline-guide/" />
-<meta name="robots" content="index, follow, max-image-preview:large" />
+<meta name="robots" content="index, follow, max-image-preview:large, max-video-preview:-1" />
 <meta name="author" content="Joseph Warren" />
 <meta name="theme-color" content="#0a1f0e" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230a1f0e'/%3E%3Ccircle cx='32' cy='32' r='18' fill='none' stroke='%23b8f20a' stroke-width='5'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%23f97316'/%3E%3C/svg%3E" />
@@ -21,19 +21,23 @@
 <meta property="og:description" content="Cheer for every player, skip the instructions, and keep the car ride home positive. A simple sideline guide for youth soccer parents." />
 <meta property="og:url" content="https://stldev.com/guides/youth-soccer-parent-sideline-guide/" />
 <meta property="og:locale" content="en_US" />
-<meta property="og:image" content="https://stldev.com/subgo/icon-512.png" />
-<meta property="og:image:width" content="512" />
-<meta property="og:image:height" content="512" />
-<meta property="og:image:alt" content="SubGo app icon" />
+<meta property="og:image" content="https://stldev.com/guides/youth-soccer-parent-sideline-guide/og-image.jpg" />
+<meta property="og:image:width" content="1280" />
+<meta property="og:image:height" content="720" />
+<meta property="og:image:alt" content="Animated title card reading Cheer, Don't Coach" />
+<meta property="og:video" content="https://stldev.com/guides/youth-soccer-parent-sideline-guide/sideline-explained.mp4" />
+<meta property="og:video:type" content="video/mp4" />
+<meta property="og:video:width" content="1280" />
+<meta property="og:video:height" content="720" />
 <meta property="article:published_time" content="2026-09-20" />
-<meta property="article:modified_time" content="2026-10-19" />
+<meta property="article:modified_time" content="2026-11-29" />
 <meta property="article:author" content="Joseph Warren" />
 
 <!-- Twitter / X -->
-<meta name="twitter:card" content="summary" />
+<meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="Youth Soccer Sideline Guide for Parents: Cheer, Don't Coach" />
 <meta name="twitter:description" content="Cheer for every player, skip the instructions, and keep the car ride home positive. A simple sideline guide for youth soccer parents." />
-<meta name="twitter:image" content="https://stldev.com/subgo/icon-512.png" />
+<meta name="twitter:image" content="https://stldev.com/guides/youth-soccer-parent-sideline-guide/og-image.jpg" />
 
 <!-- Structured data -->
 <script type="application/ld+json">
@@ -46,9 +50,9 @@
       "headline": "Youth Soccer Sideline Guide for Parents: Cheer, Don't Coach",
       "description": "A sideline guide for youth soccer parents: cheer instead of coaching, stay quiet when your child has the ball, cheer for every player, and keep the car ride home positive.",
       "datePublished": "2026-09-20",
-      "dateModified": "2026-10-19",
+      "dateModified": "2026-11-29",
       "inLanguage": "en-US",
-      "image": "https://stldev.com/subgo/icon-512.png",
+      "image": "https://stldev.com/guides/youth-soccer-parent-sideline-guide/og-image.jpg",
       "mainEntityOfPage": "https://stldev.com/guides/youth-soccer-parent-sideline-guide/",
       "author": {
         "@type": "Person",
@@ -65,11 +69,23 @@
         "Parent sideline behavior",
         "Player development"
       ],
+      "video": { "@id": "https://stldev.com/guides/youth-soccer-parent-sideline-guide/#video" },
       "mentions": {
         "@type": "SoftwareApplication",
         "name": "MatchTap",
         "url": "https://stldev.com/matchtap/"
       }
+    },
+    {
+      "@type": "VideoObject",
+      "@id": "https://stldev.com/guides/youth-soccer-parent-sideline-guide/#video",
+      "name": "Cheer, Don't Coach: A Funny Sideline Guide for Youth Soccer Parents",
+      "description": "A captions only animated comedy for youth soccer parents: the sideline shouting orchestra, a translator that turns orders into cheers, staying quiet when your child has the ball, cheering for every player, respecting the referee, and what to say on the car ride home.",
+      "thumbnailUrl": ["https://stldev.com/guides/youth-soccer-parent-sideline-guide/poster.jpg", "https://stldev.com/guides/youth-soccer-parent-sideline-guide/og-image.jpg"],
+      "uploadDate": "2026-11-29",
+      "duration": "PT2M41S",
+      "contentUrl": "https://stldev.com/guides/youth-soccer-parent-sideline-guide/sideline-explained.mp4",
+      "inLanguage": "en-US"
     },
     {
       "@type": "BreadcrumbList",
@@ -373,6 +389,14 @@
     footer { padding: 32px 24px; flex-direction: column; align-items: flex-start; }
   }
   @media (max-width: 600px) { .table-wrap.wide table { min-width: 620px; } }
+
+  /* video */
+  .video-wrap { margin: 24px 0 0; border: 1px solid rgba(184,242,10,0.25); background: #000; }
+  .video-wrap video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: #000; }
+  .video-wrap figcaption { padding: 10px 14px; background: var(--turf); font-family: 'DM Mono', monospace; font-size: 0.7rem; letter-spacing: 0.1em; color: var(--muted); }
+  .chapters { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .chapters button { font-family: 'DM Mono', monospace; font-size: 0.72rem; letter-spacing: 0.06em; color: var(--chalk); background: var(--terminal); border: 1px solid rgba(184,242,10,0.25); padding: 8px 12px; cursor: pointer; transition: border-color 0.2s, color 0.2s; }
+  .chapters button:hover, .chapters button:focus-visible { border-color: var(--lime); color: var(--lime); outline: none; }
 </style>
 </head>
 <body>
@@ -394,8 +418,8 @@
 
   <article>
     <h1>Youth Soccer Sideline Guide for Parents: <span class="accent">Cheer, Don't Coach</span></h1>
-    <p class="byline">By Joseph Warren &middot; Youth soccer coach and creator of MatchTap &middot; September 20, 2026, updated October 19, 2026 &middot; 13 min read</p>
-    <p class="note" style="margin-top:10px;">How this guide was made: researched and drafted with an AI assistant, checked against the sources listed at the bottom, and reviewed and approved by Joseph Warren, a youth soccer coach.</p>
+    <p class="byline">By Joseph Warren &middot; Youth soccer coach and creator of MatchTap &middot; September 20, 2026, updated November 29, 2026 &middot; 14 min read</p>
+    <p class="note" style="margin-top:10px;">How this guide was made: researched and drafted with an AI assistant, checked against the sources listed at the bottom, and reviewed and approved by Joseph Warren, a youth soccer coach. The video was animated with an AI assistant from the same checked advice, and the jokes are on purpose.</p>
 
     <p class="lead">The best thing you can do on the sideline is also the simplest. Cheer, stay positive, and let your child play. You do not need to say much, and you almost never need to give directions. This guide covers what to do during the game, why it helps, and what to say on the car ride home.</p>
 
@@ -413,6 +437,33 @@
         <li><strong>Remember you do not know the plan.</strong> Even well meaning help can clash with what the coach asked for.</li>
         <li><strong>On the car ride home, saying nothing beats saying the wrong thing.</strong> Ask if they had fun and if they did their best, and tell them you enjoyed watching.</li>
       </ul>
+    </div>
+
+    <h2 id="video"><span class="tag">Watch first</span>The video: the sideline, with the volume turned down</h2>
+
+    <p>Some of this advice sticks better when it is funny. The video has no narration. Every point is a caption on screen, so it works on a phone at the field with the sound off. The jokes are on purpose, and every point comes from the guide below, including the research and the safety exception. Players show jersey numbers only, and the parents in it are cartoon characters, not anyone you know. If it makes you wince a little, that is the point. Send it to a parent you love, or watch it yourself first.</p>
+
+    <figure class="video-wrap">
+      <video id="sideline-video" controls preload="metadata" playsinline poster="poster.jpg">
+        <source src="sideline-explained.mp4" type="video/mp4" />
+        Your browser does not play this video. <a href="sideline-explained.mp4">Download the video</a> instead.
+      </video>
+      <figcaption>Cheer, Don't Coach, 2 minutes 41 seconds. Tap a chapter to jump to it.</figcaption>
+    </figure>
+
+    <div class="chapters" role="list">
+      <button type="button" data-t="0">0:00 Intro</button>
+      <button type="button" data-t="5">0:05 The sideline orchestra</button>
+      <button type="button" data-t="24">0:24 The parent translator</button>
+      <button type="button" data-t="44">0:44 Stay quiet with the ball</button>
+      <button type="button" data-t="56">0:56 Cheer for every player</button>
+      <button type="button" data-t="70">1:10 You do not know the plan</button>
+      <button type="button" data-t="88">1:28 Talking to the coach</button>
+      <button type="button" data-t="97">1:37 Respect the referee</button>
+      <button type="button" data-t="107">1:47 The safety exception</button>
+      <button type="button" data-t="115">1:55 The car ride home</button>
+      <button type="button" data-t="141">2:21 Give your energy a job</button>
+      <button type="button" data-t="151">2:31 Wrap up</button>
     </div>
 
     <h2 id="dont-coach"><span class="tag">Rule one</span>Cheer, do not coach</h2>
@@ -587,6 +638,21 @@
   <p>stldev.com &middot; St. Louis Soccer Software</p>
   <p>&copy; 2026 Joseph Warren &middot; STLDev &middot; stldev.com</p>
 </footer>
+
+<script>
+  (function () {
+    var v = document.getElementById('sideline-video');
+    if (!v) return;
+    document.querySelectorAll('.chapters button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        v.currentTime = parseFloat(b.getAttribute('data-t'));
+        v.play();
+        v.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        if (window.gtag) gtag('event', 'video_chapter', { chapter: b.textContent });
+      });
+    });
+  })();
+</script>
 
 </body>
 </html>

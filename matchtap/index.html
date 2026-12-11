@@ -412,6 +412,24 @@
   .event-btn:active { transform: scale(0.96); }
   .event-btn.positive { border-color: var(--lime-dim); }
   .event-btn.negative { border-color: var(--red); }
+  .event-btn.neutral { border-color: var(--amber); }
+  .custom-list { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+  .custom-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    background: var(--pitch-dark);
+    border-radius: 8px;
+    font-size: 14px;
+  }
+  .custom-row input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--lime); flex: 0 0 18px; }
+  .custom-row .custom-name { flex: 1; overflow-wrap: anywhere; }
+  .custom-type { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 10px; border: 1px solid var(--pitch-line); color: var(--chalk-dim); }
+  .custom-type.positive { border-color: var(--lime-dim); color: var(--lime); }
+  .custom-type.negative { border-color: var(--red); color: var(--red); }
+  .custom-type.neutral { border-color: var(--amber); color: var(--amber); }
+  .custom-row button { background: none; border: none; color: var(--chalk-dim); font-size: 18px; padding: 0 4px; }
   .event-btn .count {
     position: absolute;
     top: 6px;
@@ -1040,6 +1058,21 @@
       <div class="event-config" id="event-config"></div>
     </div>
 
+    <div class="setup-block" id="custom-block">
+      <h2>Custom buttons</h2>
+      <div class="add-row">
+        <input type="text" id="custom-label-input" placeholder="Button label, e.g. Header on goal" maxlength="30" style="flex:2;" onkeydown="if(event.key==='Enter')addCustomEvent()">
+        <select id="custom-type-input" style="flex:1;">
+          <option value="positive">Good</option>
+          <option value="negative">Bad</option>
+          <option value="neutral">Neutral</option>
+        </select>
+        <button onclick="addCustomEvent()">+</button>
+      </div>
+      <div class="custom-list" id="custom-list"></div>
+      <div class="share-hint" id="custom-hint">Make your own tap buttons for anything the list above doesn't cover. Each one counts up like any other event and shows in Log, Past games, CSV and shared summaries. Good and Bad just set the button color.</div>
+    </div>
+
     <div class="setup-block" id="shared-events-block" style="display:none;">
       <h2>Events to track</h2>
       <button class="qr-btn" onclick="openClaimPicker()">Choose what I'm tracking</button>
@@ -1106,6 +1139,9 @@
 
         <p class="help-heading">Events to track</p>
         <p>Check the boxes for whatever you want live on the Track screen. Everything unchecked stays out of the way, you can turn events on or off any time from Setup.</p>
+
+        <p class="help-heading">Custom buttons</p>
+        <p>Under Custom buttons on Setup, type a label, pick Good, Bad or Neutral for the button color, and tap +. The new button appears on Track right away and counts like any built in event, per player in Team individual mode. Uncheck one to hide it from Track without losing it, or tap &times; to remove it. Taps already logged keep their label even after the button is removed. In a shared game, a custom button you add shows up for everyone, and it's picked for you automatically so you can start tapping it.</p>
 
         <p class="help-heading">Score</p>
         <p>Track score is on by default and works in every mode, no matter which events you've checked in Setup. Tap either side of the scoreboard on Track to add a goal for you or the opponent. If Goal and Goal conceded also happen to be checked as regular buttons, they add to the exact same score, there's no separate count to keep in sync.</p>
@@ -1295,7 +1331,7 @@
 <script>
 const STORAGE_KEY = 'matchtap_state_v1';
 const TUTORIAL_SEEN_KEY = 'matchtap_tutorial_seen_v1';
-const APP_VERSION = 'v1.4.0';
+const APP_VERSION = 'v1.5.0';
 
 const URL_PARAMS = new URLSearchParams(window.location.search);
 const DEV_MODE = URL_PARAMS.get('devmode') === 'true';
@@ -1365,7 +1401,34 @@ const MASTER_EVENTS = [
   { id: 'sub_out', label: 'On bench', type: 'negative', category: 'PlayingTime' }
 ];
 
-const EVENT_CATEGORIES = ['Passing', 'Shooting', 'Defending', 'Goalkeeping', 'Discipline', 'Set pieces', 'General'];
+const EVENT_CATEGORIES = ['Passing', 'Shooting', 'Defending', 'Goalkeeping', 'Discipline', 'Set pieces', 'General', 'Custom'];
+const CUSTOM_TYPES = ['positive', 'negative', 'neutral'];
+const CUSTOM_TYPE_LABELS = { positive: 'Good', negative: 'Bad', neutral: 'Neutral' };
+
+// Built in events plus the user's own custom buttons
+function allEvents() {
+  const custom = (state.customEvents || []).map(c => ({ id: c.id, label: c.label, type: c.type, category: 'Custom' }));
+  return MASTER_EVENTS.concat(custom);
+}
+
+function findEvent(id) {
+  return allEvents().find(m => m.id === id) || null;
+}
+
+// Label for a logged event. Custom taps carry their own label, so they still read right after the button is removed.
+function eventLabel(e) {
+  const ev = findEvent(e.eventId);
+  if (ev) return ev.label;
+  return e.label || e.eventId;
+}
+
+function cleanCustomEvents(list) {
+  if (!Array.isArray(list)) return [];
+  const seen = new Set();
+  return list.filter(c => c && typeof c.id === 'string' && /^cx_[a-z0-9]{1,20}$/.test(c.id) && !seen.has(c.id) && seen.add(c.id))
+    .map(c => ({ id: c.id, label: String(c.label || 'Custom').slice(0, 30), type: CUSTOM_TYPES.includes(c.type) ? c.type : 'neutral' }))
+    .slice(0, 40);
+}
 
 const STAT_PAIRS = [
   { a: 'pass_c', b: 'pass_m', label: 'Pass success', mode: 'ratio' },
@@ -1388,6 +1451,7 @@ let state = {
   playerPosition: '',
   roster: [],
   activeEvents: [...DEFAULT_ACTIVE],
+  customEvents: [],
   trackPossession: false,
   trackPlayingTime: false,
   currentPlayer: null,
@@ -1421,6 +1485,7 @@ function load() {
       ? [{ start: new Date(state.gameDate).getTime(), end: state.clockRunningSince ? null : new Date(state.gameDate).getTime() + state.clockAccumulatedMs }]
       : [];
   }
+  state.customEvents = cleanCustomEvents(state.customEvents);
   if (!state.deviceId) state.deviceId = 'd_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
   if (state.shared) {
     state.shared = Object.assign({ outbox: [], tomb: [], others: [], claims: { players: [], stats: [] }, since: null, metaRev: 0, metaDirty: false }, state.shared);
@@ -1496,7 +1561,7 @@ function renderRoster() {
 
 function renderEventConfig() {
   const wrap = document.getElementById('event-config');
-  wrap.innerHTML = EVENT_CATEGORIES.map(cat => {
+  wrap.innerHTML = EVENT_CATEGORIES.filter(cat => cat !== 'Custom').map(cat => {
     const items = MASTER_EVENTS.filter(ev => ev.category === cat);
     return `
       <div class="event-cat-label">${cat}</div>
@@ -1517,6 +1582,72 @@ function toggleEvent(id) {
     state.activeEvents.push(id);
   }
   save();
+}
+
+function renderCustomEvents() {
+  const list = document.getElementById('custom-list');
+  if (!list) return;
+  const shared = !!state.shared;
+  list.innerHTML = (state.customEvents || []).map(c => `
+    <div class="custom-row">
+      ${shared ? '' : `<input type="checkbox" ${state.activeEvents.includes(c.id) ? 'checked' : ''} onchange="toggleEvent('${c.id}')" aria-label="Show on Track">`}
+      <span class="custom-name">${escapeHtml(c.label)}</span>
+      <span class="custom-type ${c.type}">${CUSTOM_TYPE_LABELS[c.type]}</span>
+      <button onclick="removeCustomEvent('${c.id}')" aria-label="Remove button">&times;</button>
+    </div>`).join('');
+  document.getElementById('custom-hint').textContent = shared
+    ? 'Custom buttons are shared with everyone in this game. Use Choose what I\'m tracking to pick which ones you tap.'
+    : 'Make your own tap buttons for anything the list above doesn\'t cover. Each one counts up like any other event and shows in Log, Past games, CSV and shared summaries. Good and Bad just set the button color.';
+}
+
+function addCustomEvent() {
+  const input = document.getElementById('custom-label-input');
+  const label = input.value.trim().replace(/\s+/g, ' ').slice(0, 30);
+  if (!label) {
+    alert('Type a label for the button first.');
+    input.focus();
+    return;
+  }
+  if (allEvents().some(ev => ev.label.toLowerCase() === label.toLowerCase())) {
+    alert(`There's already a button called "${label}".`);
+    return;
+  }
+  if ((state.customEvents || []).length >= 40) {
+    alert('That\'s the limit of 40 custom buttons. Remove one to add another.');
+    return;
+  }
+  let type = document.getElementById('custom-type-input').value;
+  if (!CUSTOM_TYPES.includes(type)) type = 'neutral';
+  const id = 'cx_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  state.customEvents.push({ id: id, label: label, type: type });
+  state.activeEvents.push(id);
+  if (state.shared) {
+    state.shared.claims.stats.push(id);
+    shareLastHeartbeat = 0;
+  }
+  input.value = '';
+  save();
+  renderCustomEvents();
+  shareMetaChanged();
+}
+
+function removeCustomEvent(id) {
+  const c = (state.customEvents || []).find(x => x.id === id);
+  if (!c) return;
+  const used = state.events.filter(e => e.eventId === id).length;
+  let msg = `Remove the "${c.label}" button?`;
+  if (used) msg += ` The ${used} tap${used === 1 ? '' : 's'} already logged stay in this game.`;
+  if (state.shared) msg += ' It will be removed for everyone in the shared game.';
+  if (!confirm(msg)) return;
+  state.customEvents = state.customEvents.filter(x => x.id !== id);
+  state.activeEvents = state.activeEvents.filter(x => x !== id);
+  if (state.shared) {
+    state.shared.claims.stats = state.shared.claims.stats.filter(x => x !== id);
+    shareLastHeartbeat = 0;
+  }
+  save();
+  renderCustomEvents();
+  shareMetaChanged();
 }
 
 function toggleShowClock() {
@@ -1649,7 +1780,7 @@ function renderTrackScreen() {
   const showPossession = state.trackPossession && (state.mode === 'team_whole' || state.mode === 'team_individual');
   const possState = showPossession ? getCurrentPossessionState() : null;
   const possHtml = showPossession ? renderPossessionButtonsHtml(possState) : '';
-  const active = MASTER_EVENTS.filter(ev => state.activeEvents.includes(ev.id));
+  const active = allEvents().filter(ev => state.activeEvents.includes(ev.id));
   const needsClaim = state.shared && active.length === 0 && !showPossession && !showPlayingTime;
   grid.innerHTML = needsClaim
     ? `<button class="share-empty-btn" onclick="openClaimPicker()">You're in a shared game but haven't picked anything to track yet. Tap here to choose.</button>`
@@ -1989,6 +2120,7 @@ function logEvent(eventId) {
     ts: Date.now(),
     clockMs: currentClockSnapshot()
   });
+  if (eventId.startsWith('cx_')) entry.label = eventLabel(entry);
   state.events.push(entry);
   shareQueueEvent(entry);
   save();
@@ -2095,6 +2227,7 @@ function showScreen(name) {
     document.getElementById('track-playing-time-toggle').checked = !!state.trackPlayingTime;
     renderRoster();
     renderEventConfig();
+    renderCustomEvents();
     setMode(state.mode, true);
   }
 }
@@ -2183,9 +2316,8 @@ function renderLogScreen() {
         </span>
       </div>`;
     }
-    const ev = MASTER_EVENTS.find(m => m.id === e.eventId);
     return `<div class="log-entry">
-      <span>${ev ? ev.label : e.eventId}${state.mode === 'team_individual' && e.player ? ' - ' + escapeHtml(e.player) : ''}</span>
+      <span>${escapeHtml(eventLabel(e))}${state.mode === 'team_individual' && e.player ? ' - ' + escapeHtml(e.player) : ''}</span>
       <span class="log-entry-right">
         <span class="meta">H${e.half} - ${time}${e.by ? ' - ' + escapeHtml(e.by) : ''}</span>
         <button class="log-remove-btn" onclick="removeLogEvent('${e.id}')" aria-label="Remove event">&times;</button>
@@ -2222,8 +2354,7 @@ function downloadEventsCSV(events, opponent, dateStr) {
     if (e.eventId === 'note') {
       row = [new Date(e.ts).toISOString(), clockLabel, e.half, e.player || '', 'Note', e.text || ''];
     } else {
-      const ev = MASTER_EVENTS.find(m => m.id === e.eventId);
-      row = [new Date(e.ts).toISOString(), clockLabel, e.half, e.player || '', ev ? ev.label : e.eventId, ''];
+      row = [new Date(e.ts).toISOString(), clockLabel, e.half, e.player || '', eventLabel(e), ''];
     }
     csv += row.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',') + '\n';
   });
@@ -2259,6 +2390,7 @@ async function finishGame() {
     playerPosition: state.playerPosition || '',
     roster: state.roster.map(p => ({ ...p })),
     clockIntervals: state.clockIntervals.map(iv => ({ ...iv })),
+    customEvents: (state.customEvents || []).map(c => ({ ...c })),
     events: state.events.map(e => ({ ...e }))
   };
   state.pastGames.push(record);
@@ -2364,9 +2496,8 @@ function renderPastGameEvents(g) {
         <span class="meta">H${e.half} - ${time}${e.by ? ' - ' + escapeHtml(e.by) : ''}</span>
       </div>`;
     }
-    const ev = MASTER_EVENTS.find(m => m.id === e.eventId);
     return `<div class="log-entry">
-      <span>${ev ? ev.label : e.eventId}${g.mode === 'team_individual' && e.player ? ' - ' + escapeHtml(e.player) : ''}</span>
+      <span>${escapeHtml(eventLabel(e))}${g.mode === 'team_individual' && e.player ? ' - ' + escapeHtml(e.player) : ''}</span>
       <span class="meta">H${e.half} - ${time}${e.by ? ' - ' + escapeHtml(e.by) : ''}</span>
     </div>`;
   }).join('');
@@ -2440,10 +2571,17 @@ function buildGameSummaryText(events, meta) {
   const countsById = {};
   events.forEach(e => { if (e.eventId !== 'note') countsById[e.eventId] = (countsById[e.eventId] || 0) + 1; });
   const statLines = [];
+  const listed = new Set();
   EVENT_CATEGORIES.forEach(cat => {
-    MASTER_EVENTS.filter(m => m.category === cat && countsById[m.id]).forEach(m => {
+    allEvents().filter(m => m.category === cat && countsById[m.id]).forEach(m => {
       statLines.push(`${m.label}: ${countsById[m.id]}`);
+      listed.add(m.id);
     });
+  });
+  // Custom buttons that were removed after being tapped
+  Object.keys(countsById).filter(id => id.startsWith('cx_') && !listed.has(id)).forEach(id => {
+    const sample = events.find(e => e.eventId === id);
+    statLines.push(`${eventLabel(sample)}: ${countsById[id]}`);
   });
   if (statLines.length) {
     lines.push('');
@@ -2555,7 +2693,8 @@ function buildExportPayload(source) {
       playerPosition: state.playerPosition,
       roster: state.roster,
       gameDate: state.gameDate,
-      clockIntervals: state.clockIntervals
+      clockIntervals: state.clockIntervals,
+      customEvents: state.customEvents || []
     };
   } else {
     const g = state.pastGames.find(x => x.id === source);
@@ -2570,7 +2709,8 @@ function buildExportPayload(source) {
       playerPosition: g.playerPosition || '',
       roster: g.roster || [],
       gameDate: g.date,
-      clockIntervals: g.clockIntervals || []
+      clockIntervals: g.clockIntervals || [],
+      customEvents: g.customEvents || []
     };
   }
   return { v: 1, exportedAt: Date.now(), ...meta, events: events };
@@ -2726,6 +2866,7 @@ function processImportPayload(payload) {
     alert('That data could not be read.');
     return;
   }
+  mergeImportedCustomEvents(payload.customEvents);
 
   if (!state.gameDate && state.events.length === 0) {
     state.mode = payload.mode;
@@ -2814,11 +2955,22 @@ function processImportPayload(payload) {
   openConflictResolution(lockedKeys, incomingByKey, existingKeys, addedCount);
 }
 
+// Custom buttons from another phone get added here, and switched on so their taps show up
+function mergeImportedCustomEvents(list) {
+  const incoming = cleanCustomEvents(list);
+  incoming.forEach(c => {
+    if (state.customEvents.some(x => x.id === c.id)) return;
+    if (state.customEvents.length >= 40) return;
+    state.customEvents.push(c);
+    if (!state.activeEvents.includes(c.id)) state.activeEvents.push(c.id);
+  });
+  renderCustomEvents();
+}
+
 function labelForKey(k) {
   const parts = k.split('|');
   const eventId = parts[0], player = parts[1];
-  const ev = MASTER_EVENTS.find(m => m.id === eventId);
-  const label = ev ? ev.label : eventId;
+  const label = eventLabel({ eventId: eventId });
   return player ? `${label} - ${player}` : label;
 }
 
@@ -3142,6 +3294,7 @@ function refreshSetupFieldsFromState() {
   document.getElementById('track-possession-toggle').checked = !!state.trackPossession;
   document.getElementById('track-playing-time-toggle').checked = !!state.trackPlayingTime;
   renderRoster();
+  renderCustomEvents();
   setMode(state.mode, true);
 }
 
@@ -3202,7 +3355,8 @@ function sharedMetaSnapshot() {
     clockAccumulatedMs: state.clockAccumulatedMs || 0,
     clockRunningSince: state.clockRunningSince || null,
     clockIntervals: state.clockIntervals || [],
-    currentHalf: state.currentHalf
+    currentHalf: state.currentHalf,
+    customEvents: state.customEvents || []
   };
 }
 
@@ -3226,6 +3380,14 @@ function applyRemoteMeta(meta, rev) {
     ? meta.clockIntervals.map(iv => ({ start: iv.start, end: iv.end === undefined ? null : iv.end }))
     : [];
   state.currentHalf = meta.currentHalf === 2 ? 2 : 1;
+  state.customEvents = cleanCustomEvents(meta.customEvents);
+  const customIds = new Set(state.customEvents.map(c => c.id));
+  const keepStat = id => !id.startsWith('cx_') || customIds.has(id);
+  state.activeEvents = state.activeEvents.filter(keepStat);
+  if (!sh.claims.stats.every(keepStat)) {
+    sh.claims.stats = sh.claims.stats.filter(keepStat);
+    shareLastHeartbeat = 0;
+  }
   sh.metaRev = rev || 0;
   if (state.mode === 'player') state.currentPlayer = state.playerName || 'Player';
   const keptPlayers = (sh.claims.players || []).filter(n => state.roster.some(p => p.name === n));
@@ -3440,7 +3602,7 @@ async function startSharedGame() {
   const teamMode = state.mode === 'team_whole' || state.mode === 'team_individual';
   sh.claims = {
     players: state.mode === 'team_individual' ? state.roster.map(p => p.name) : [],
-    stats: MASTER_EVENTS.filter(ev => state.activeEvents.includes(ev.id) && EVENT_CATEGORIES.includes(ev.category)).map(ev => ev.id)
+    stats: allEvents().filter(ev => state.activeEvents.includes(ev.id) && EVENT_CATEGORIES.includes(ev.category)).map(ev => ev.id)
       .concat(teamMode && state.trackPossession ? [POSSESSION_CLAIM] : [])
       .concat(playingTimeMode() && state.trackPlayingTime ? [PLAYING_TIME_CLAIM] : [])
   };
@@ -3542,7 +3704,7 @@ function playingTimeMode() {
 function claimStatLabel(key) {
   if (key === POSSESSION_CLAIM) return 'Possession';
   if (key === PLAYING_TIME_CLAIM) return 'Playing time';
-  const ev = MASTER_EVENTS.find(m => m.id === key);
+  const ev = findEvent(key);
   return ev ? ev.label : key;
 }
 
@@ -3615,6 +3777,7 @@ function renderShareSetup() {
   document.getElementById('possession-block').style.display = (!sh && teamMode) ? 'block' : 'none';
   document.getElementById('playing-time-block').style.display = (!sh && playingTimeMode()) ? 'block' : 'none';
   document.getElementById('qr-combine-block').style.display = sh ? 'none' : 'block';
+  renderCustomEvents();
   if (!sh) return;
   document.getElementById('share-code').textContent = sh.code;
   const rows = [
@@ -3756,7 +3919,8 @@ function renderClaimPicker() {
     statsHtml += claimItemHtml('stats', PLAYING_TIME_CLAIM, 'Playing time (on field / on bench)', ownersTagHtml(owners, indiv));
   }
   statsHtml += EVENT_CATEGORIES.map(cat => {
-    const items = MASTER_EVENTS.filter(ev => ev.category === cat);
+    const items = allEvents().filter(ev => ev.category === cat);
+    if (!items.length) return '';
     return `<div class="claim-cat-label">${escapeHtml(cat)}</div>` + items.map(ev => {
       const owners = others.filter(o => (o.claims.stats || []).includes(ev.id));
       return claimItemHtml('stats', ev.id, ev.label, ownersTagHtml(owners, indiv));
@@ -3803,7 +3967,7 @@ function saveClaims() {
     if (!confirm(`${names} had some of these but hasn't been seen for a few minutes. Take them over?`)) return;
   }
   sh.claims = { players: claimDraft.players.slice(), stats: claimDraft.stats.slice() };
-  state.activeEvents = MASTER_EVENTS.filter(ev => sh.claims.stats.includes(ev.id)).map(ev => ev.id);
+  state.activeEvents = allEvents().filter(ev => sh.claims.stats.includes(ev.id)).map(ev => ev.id);
   state.trackPossession = sh.claims.stats.includes(POSSESSION_CLAIM);
   state.trackPlayingTime = sh.claims.stats.includes(PLAYING_TIME_CLAIM);
   ensureClaimedCurrentPlayer();
@@ -3842,6 +4006,11 @@ function runUnitTests() {
   t('event ids are unique', () => {
     const ids = MASTER_EVENTS.map(e => e.id);
     return new Set(ids).size === ids.length;
+  });
+  t('eventLabel falls back to the label saved on a removed custom tap', () => eventLabel({ eventId: 'cx_gone1', label: 'Bike kick' }) === 'Bike kick');
+  t('cleanCustomEvents drops bad entries and fixes types', () => {
+    const out = cleanCustomEvents([{ id: 'cx_ab1', label: 'A', type: 'weird' }, { id: 'bad id', label: 'B' }, { id: 'cx_ab1', label: 'dup' }]);
+    return out.length === 1 && out[0].type === 'neutral';
   });
   t('default active ids all exist', () => DEFAULT_ACTIVE.every(id => MASTER_EVENTS.some(e => e.id === id)));
   t('every event has a valid category', () => MASTER_EVENTS.every(e => EVENT_CATEGORIES.includes(e.category) || e.category === 'Possession' || e.category === 'PlayingTime'));
@@ -3968,6 +4137,7 @@ document.getElementById('track-playing-time-toggle').checked = !!state.trackPlay
 document.getElementById('version-footer-text').textContent = APP_VERSION;
 renderRoster();
 renderEventConfig();
+renderCustomEvents();
 showScreen(state.events.length > 0 || state.playerName || state.roster.length > 0 ? 'track' : 'setup');
 renderShareSetup();
 if (state.shared) startSharePolling();

@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ShiftTap | Indoor Soccer Shift Timer for Coaches</title>
+<meta name="description" content="Free shift timer for indoor soccer coaches. See who has been on the field the longest and who is rested, with one tap per sub. No account needed.">
+<link rel="canonical" href="https://stldev.com/shifttap/">
+<meta name="robots" content="index, follow">
+<meta name="author" content="Joseph Warren">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="STL Soccer Dev Lab">
+<meta property="og:title" content="ShiftTap | Indoor Soccer Shift Timer for Coaches">
+<meta property="og:description" content="See who has been on the field the longest and who is rested. One tap per sub. Free, no account needed.">
+<meta property="og:url" content="https://stldev.com/shifttap/">
+<meta name="theme-color" content="#00004a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2300004a'/%3E%3Ccircle cx='32' cy='34' r='18' fill='none' stroke='%2347d7ff' stroke-width='5'/%3E%3Cpath d='M32 34V22' stroke='%2347d7ff' stroke-width='5' stroke-linecap='round'/%3E%3Crect x='26' y='6' width='12' height='6' rx='2' fill='%2347d7ff'/%3E%3C/svg%3E">
+<!-- Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-XTR1SLXSTX"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-XTR1SLXSTX');
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&family=DM+Mono&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#00001a; --panel:#00002e; --panel2:#000045; --line:#1c1c78;
+    --text:#f0f2ff; --muted:#9090b0; --accent:#47d7ff;
+    --ok:#2ecc71; --warn:#f5c518; --hot:#ff4d4d;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{background:var(--bg);color:var(--text);font-family:'Barlow',system-ui,sans-serif;font-size:15px;overscroll-behavior:none;touch-action:manipulation}
+  body{min-height:100vh;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
+  button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+  .mono{font-family:'DM Mono',monospace}
+  .cond{font-family:'Barlow Condensed',sans-serif}
+
+  header{position:sticky;top:0;z-index:20;background:#00004a;border-bottom:1px solid var(--line)}
+  .hrow{display:flex;align-items:center;gap:8px;padding:10px 12px}
+  .brand{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:22px;letter-spacing:.5px;white-space:nowrap}
+  .brand span{color:var(--accent)}
+  .teambtn{margin-left:auto;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:16px;max-width:55vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .ctrl{display:flex;align-items:center;gap:8px;padding:0 12px 10px}
+  .phase{font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);min-width:70px}
+  .phase.live{color:var(--ok)}
+  .btn{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:16px;letter-spacing:.03em;min-height:42px}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#00001a;flex:1}
+  .btn.danger{border-color:var(--hot);color:var(--hot)}
+  .btn:disabled{opacity:.35}
+  .btn.sm{min-height:34px;padding:5px 10px;font-size:14px}
+  .btn.on{border-color:var(--warn);color:var(--warn)}
+
+  main{flex:1;padding:12px 12px 96px;max-width:760px;width:100%;margin:0 auto}
+  .view{display:none}.view.active{display:block}
+
+  .paused{display:none;background:#3a3000;border:1px solid var(--warn);color:var(--warn);border-radius:10px;padding:8px 12px;margin-bottom:10px;font-family:'Barlow Condensed',sans-serif;font-weight:700;letter-spacing:.06em;text-align:center}
+  .paused.show{display:block}
+
+  .sechead{display:flex;align-items:center;gap:8px;margin:4px 2px 8px}
+  .sechead h2{font-family:'Barlow Condensed',sans-serif;font-size:18px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+  .count{font-family:'DM Mono',monospace;font-size:13px;padding:3px 8px;border-radius:20px;border:1px solid var(--ok);color:var(--ok)}
+  .count.low{border-color:var(--warn);color:var(--warn)}
+  .count.high{border-color:var(--hot);color:var(--hot);background:#3a0a0a}
+  .gkchip{margin-left:auto;background:none;border:1px dashed var(--line);border-radius:20px;padding:3px 10px;font-size:13px;color:var(--muted);max-width:50%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
+  @media(min-width:560px){.grid{grid-template-columns:repeat(3,1fr)}}
+  .tile{position:relative;text-align:left;background:var(--panel2);border:2px solid var(--line);border-radius:12px;padding:9px 11px;min-height:80px;display:flex;flex-direction:column;justify-content:space-between;gap:4px;user-select:none}
+  .tile:active{transform:scale(.97)}
+  .tile .who{display:flex;align-items:baseline;gap:6px;min-width:0}
+  .tile .num{font-family:'DM Mono',monospace;font-size:13px;color:var(--muted)}
+  .tile .nm{font-weight:600;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tile .t{font-family:'DM Mono',monospace;font-size:28px;line-height:1}
+  .tile.warn{border-color:var(--warn);background:#2e2700}
+  .tile.warn .t{color:var(--warn)}
+  .tile.hot{border-color:var(--hot);background:#3a0a0a}
+  .tile.hot .t{color:var(--hot)}
+  .tile .tag{position:absolute;top:7px;right:8px;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:11px;letter-spacing:.08em;color:var(--muted)}
+  .bench .tile{background:var(--panel);min-height:66px}
+  .bench .tile .t{font-size:20px;color:var(--muted)}
+  .bench .tile .tag{color:var(--accent)}
+  .gktag{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:11px;color:var(--accent);border:1px solid var(--accent);border-radius:4px;padding:0 4px}
+  .gkrow{display:flex;align-items:center;gap:10px;width:100%;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin-bottom:8px;text-align:left}
+  .gkrow .nm{font-weight:600;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .gkrow .t{font-family:'DM Mono',monospace;color:var(--muted)}
+  .empty{color:var(--muted);text-align:center;padding:18px 8px;border:1px dashed var(--line);border-radius:12px;margin-bottom:16px}
+  .tools{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:6px}
+
+  nav{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;background:#00004a;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+  nav button{flex:1;background:none;border:none;padding:13px 4px;font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:16px;letter-spacing:.05em;color:var(--muted)}
+  nav button.active{color:var(--accent)}
+
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+  .card h3{font-family:'Barlow Condensed',sans-serif;font-size:18px;letter-spacing:.04em;margin-bottom:10px}
+  .note{color:var(--muted);font-size:13.5px;line-height:1.45}
+  .row{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line)}
+  .row:first-of-type{border-top:none}
+  .row .lbl{flex:1}
+  .row .lbl small{display:block;color:var(--muted);font-size:12.5px;line-height:1.35;margin-top:2px}
+  .stepper{display:flex;align-items:center;gap:6px}
+  .stepper button{width:38px;height:38px;border-radius:10px;background:var(--panel2);border:1px solid var(--line);font-size:20px;line-height:1}
+  .stepper .v{font-family:'DM Mono',monospace;min-width:48px;text-align:center}
+  .switch{position:relative;width:50px;height:30px;flex-shrink:0}
+  .switch input{opacity:0;width:0;height:0}
+  .switch span{position:absolute;inset:0;background:var(--panel2);border:1px solid var(--line);border-radius:30px;transition:.15s}
+  .switch span:before{content:"";position:absolute;width:22px;height:22px;left:3px;top:3px;background:var(--muted);border-radius:50%;transition:.15s}
+  .switch input:checked+span{background:#0b4a5e;border-color:var(--accent)}
+  .switch input:checked+span:before{transform:translateX(20px);background:var(--accent)}
+  input[type=text],input[type=number]{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;font-size:16px;min-width:0}
+  .addrow{display:flex;gap:8px;margin-bottom:10px}
+  .addrow .n{width:64px}
+  .addrow .nmi{flex:1}
+  .plist{display:flex;flex-direction:column}
+  .pitem{display:flex;align-items:center;gap:10px;padding:8px 2px;border-top:1px solid var(--line)}
+  .pitem:first-child{border-top:none}
+  .pitem .num{font-family:'DM Mono',monospace;color:var(--muted);min-width:28px}
+  .pitem .nm{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .x{background:none;border:none;color:var(--muted);font-size:17px;padding:4px 8px}
+  .teamitem{display:flex;align-items:center;gap:8px;padding:9px 2px;border-top:1px solid var(--line)}
+  .teamitem:first-child{border-top:none}
+  .teamitem .nm{flex:1;font-weight:600}
+  .teamitem.cur .nm{color:var(--accent)}
+  .teamitem small{color:var(--muted)}
+  a{color:var(--accent)}
+  .linkcard{display:flex;text-decoration:none;color:var(--text)}
+
+  table{width:100%;border-collapse:collapse;font-size:14.5px}
+  th{font-family:'Barlow Condensed',sans-serif;font-weight:600;text-transform:uppercase;letter-spacing:.06em;font-size:12.5px;color:var(--muted);text-align:right;padding:6px 4px;border-bottom:1px solid var(--line)}
+  th:first-child,td:first-child{text-align:left}
+  td{padding:9px 4px;border-bottom:1px solid var(--line);text-align:right;font-family:'DM Mono',monospace;font-size:13.5px}
+  td:first-child{font-family:'Barlow',sans-serif;font-size:15px;max-width:40vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  tr.under td{color:var(--warn)}
+  .stats{display:flex;gap:8px;margin-bottom:12px}
+  .stat{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+  .stat b{display:block;font-family:'DM Mono',monospace;font-size:20px;font-weight:400}
+  .stat span{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+
+  .overlay{display:none;position:fixed;inset:0;z-index:50;background:rgba(0,0,20,.82);align-items:flex-end;justify-content:center}
+  .overlay.show{display:flex}
+  .sheet{background:var(--bg);border:1px solid var(--accent);border-bottom:none;border-radius:16px 16px 0 0;width:100%;max-width:520px;max-height:82vh;display:flex;flex-direction:column;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+  .sheet h2{font-family:'Barlow Condensed',sans-serif;font-size:20px;letter-spacing:.04em;margin-bottom:6px}
+  .sheet .body{overflow-y:auto;flex:1;margin:8px 0 12px}
+  .pick{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:11px 12px;margin-bottom:6px;min-height:48px}
+  .pick .num{font-family:'DM Mono',monospace;color:var(--muted);min-width:26px}
+  .pick .nm{flex:1;font-weight:600}
+  .pick small{color:var(--muted)}
+  .pick.sel{border-color:var(--accent)}
+  .pick.off{opacity:.45}
+  .sheet .acts{display:flex;gap:8px}
+  .sheet .acts .btn{flex:1}
+
+  .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%) translateY(20px);opacity:0;background:var(--panel2);border:1px solid var(--accent);border-radius:10px;padding:10px 16px;z-index:60;transition:.2s;pointer-events:none;max-width:90vw;text-align:center}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .foot{text-align:center;color:var(--muted);font-size:12px;margin-top:18px;font-family:'Barlow Condensed',sans-serif;letter-spacing:.04em}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hrow">
+    <div class="brand">Shift<span>Tap</span></div>
+    <button class="teambtn" id="teamBtn" onclick="openTeamPicker()">Team</button>
+  </div>
+  <div class="ctrl" id="ctrl">
+    <div class="phase" id="phase">Pre game</div>
+    <button class="btn primary" id="phaseBtn" onclick="phaseAction()">Start game</button>
+    <button class="btn" id="pauseBtn" onclick="togglePause()" title="Pause for a stoppage">Pause</button>
+    <button class="btn" id="undoBtn" onclick="undo()" title="Undo last tap">Undo</button>
+  </div>
+</header>
+
+<main>
+  <section class="view active" id="view-game">
+    <div class="paused" id="pausedBar">PAUSED · shift times are frozen</div>
+    <div id="gameBody"></div>
+  </section>
+  <section class="view" id="view-summary"><div id="summaryBody"></div></section>
+  <section class="view" id="view-settings"><div id="settingsBody"></div></section>
+</main>
+
+<nav>
+  <button class="active" data-v="game" onclick="showView('game')">Game</button>
+  <button data-v="summary" onclick="showView('summary')">Summary</button>
+  <button data-v="settings" onclick="showView('settings')">Settings</button>
+</nav>
+
+<div class="overlay" id="overlay" onclick="if(event.target===this)closeSheet()">
+  <div class="sheet">
+    <h2 id="sheetTitle"></h2>
+    <div class="note" id="sheetNote"></div>
+    <div class="body" id="sheetBody"></div>
+    <div class="acts" id="sheetActs"></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+// ShiftTap v1.0.0 · STLDev · stldev.com
+// Storage keys. ShiftTap keeps its own keys (st_*). When "Share teams with SubGo"
+// is on, teams are read from and written to SubGo's sc_teams list instead. ShiftTap only
+// ever changes a team's name and roster there; SubGo's saved games and any other fields
+// are left exactly as they were.
+const VERSION='1.0.0';
+const K={settings:'st_settings',teams:'st_teams',cur:'st_currentTeamId',game:'st_game'};
+const SUBGO_TEAMS='sc_teams';
+const DEF={onField:7,yellow:180,red:300,trackGK:false,wake:true,share:false,askedShare:false};
+
+const $=id=>document.getElementById(id);
+const parse=s=>{try{return JSON.parse(s)}catch(e){return null}};
+const norm=s=>String(s??'').trim().toLowerCase();
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const numStr=p=>{const n=p&&p.num!=null?String(p.num).trim():'';return (n&&n!=='—'&&n!=='-')?n:'';};
+const fmt=ms=>{const s=Math.max(0,Math.floor(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
+const fmtSet=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+const plural=(n,w)=>n+' '+w+(n===1?'':'s');
+
+// ── SETTINGS ───────────────────────────────────────────────
+let S=Object.assign({},DEF,parse(localStorage.getItem(K.settings))||{});
+function saveS(){localStorage.setItem(K.settings,JSON.stringify(S));}
+
+// ── TEAMS (local or shared with SubGo) ─────────────────────
+function readShared(){
+  const t=parse(localStorage.getItem(SUBGO_TEAMS));
+  if(Array.isArray(t))return t;
+  // Same migration SubGo does for its older single team data
+  const legacy=parse(localStorage.getItem('sc_roster'));
+  if(Array.isArray(legacy)&&legacy.length)
+    return [{id:'team_'+Date.now(),name:'My Team',roster:legacy,games:parse(localStorage.getItem('sc_games'))||[]}];
+  return [];
+}
+function readLocal(){const t=parse(localStorage.getItem(K.teams));return Array.isArray(t)?t:[];}
+function readTeams(){
+  const t=S.share?readShared():readLocal();
+  t.forEach(x=>{if(!Array.isArray(x.roster))x.roster=[];});
+  return t;
+}
+function writeTeams(arr){localStorage.setItem(S.share?SUBGO_TEAMS:K.teams,JSON.stringify(arr));}
+// Always re-read fresh storage before changing, so edits made in SubGo are never overwritten.
+function mutateTeams(fn){const arr=readTeams();const r=fn(arr);writeTeams(arr);return r;}
+function curTeam(teams){
+  teams=teams||readTeams();
+  const id=localStorage.getItem(K.cur);
+  const t=teams.find(x=>x.id===id)||teams[0]||null;
+  if(t&&t.id!==id)localStorage.setItem(K.cur,t.id);
+  return t;
+}
+function newTeamId(existing){let n=Date.now();while(existing.some(t=>t.id==='team_'+n))n++;return 'team_'+n;}
+function allPlayerIds(teams){const s=new Set();teams.forEach(t=>t.roster.forEach(p=>s.add(p.id)));return s;}
+function newPlayerId(used){let n=Date.now();while(used.has(n))n++;used.add(n);return n;}
+// Adds players from src into target, skipping anyone already there (same name and number).
+function mergeRoster(target,src,used){
+  let added=0;
+  (src||[]).forEach(p=>{
+    if(!p||!String(p.name||'').trim())return;
+    if(target.roster.some(q=>norm(q.name)===norm(p.name)&&numStr(q)===numStr(p)))return;
+    let id=(typeof p.id==='number'&&!used.has(p.id))?p.id:newPlayerId(used);
+    used.add(id);
+    target.roster.push({id,num:numStr(p)||'—',name:String(p.name).trim()});
+    added++;
+  });
+  return added;
+}
+
+// ── GAME STATE ─────────────────────────────────────────────
+// Game time = real time minus paused time, so pauses and halftime never count.
+let G=parse(localStorage.getItem(K.game));
+let undoStack=[];
+function saveG(){if(G)localStorage.setItem(K.game,JSON.stringify(G));else localStorage.removeItem(K.game);}
+function gnow(){if(!G)return 0;return (G.paused?G.pausedAt:Date.now())-G.pausedMs;}
+function running(){return !!G&&(G.phase==='h1'||G.phase==='h2');}
+function inProgress(){return !!G&&['h1','ht','h2'].includes(G.phase);}
+function pauseG(){if(!G.paused){G.paused=true;G.pausedAt=Date.now();}}
+function unpauseG(){if(G.paused){G.pausedMs+=Date.now()-G.pausedAt;G.paused=false;G.pausedAt=null;}}
+function snap(){undoStack.push(JSON.stringify(G));if(undoStack.length>40)undoStack.shift();}
+
+function newGame(team){
+  const now=Date.now();
+  G={v:1,teamId:team.id,teamName:team.name,phase:'pre',paused:true,pausedAt:now,pausedMs:0,date:now,
+     startAt:null,htAt:null,h2At:null,endAt:null,gkId:null,out:[],p:{}};
+  undoStack=[];
+  syncPlayers(team);
+  saveG();
+}
+function syncPlayers(team){
+  const t=gnow();
+  team.roster.forEach(p=>{
+    const id=String(p.id);
+    if(!G.p[id])G.p[id]={st:'bench',since:t,stints:[],name:p.name,num:numStr(p)};
+    else{G.p[id].name=p.name;G.p[id].num=numStr(p);}
+  });
+  G.teamName=team.name;
+}
+function openStint(pp,t){pp.stints.push([t,null]);}
+function closeStint(pp,t){const s=pp.stints[pp.stints.length-1];if(s&&s[1]==null)s[1]=t;}
+function totalMs(pp){const now=gnow();return pp.stints.reduce((a,s)=>a+((s[1]??now)-s[0]),0);}
+function gameLen(){
+  if(!G||G.startAt==null)return 0;
+  const t=G.endAt??gnow();
+  if(G.h2At!=null)return (G.htAt-G.startAt)+(t-G.h2At);
+  if(G.htAt!=null)return G.htAt-G.startAt;
+  return t-G.startAt;
+}
+
+// ── ACTIONS ────────────────────────────────────────────────
+function tapPlayer(id){
+  if(!G||G.phase==='final')return;
+  const pp=G.p[id];if(!pp)return;
+  snap();
+  const t=gnow();
+  if(pp.st==='field'){closeStint(pp,t);pp.st='bench';}
+  else{pp.st='field';if(running())openStint(pp,t);}
+  pp.since=t;
+  saveG();
+  if(navigator.vibrate)navigator.vibrate(12);
+  render();
+}
+function phaseAction(){
+  const team=curTeam();if(!team)return;
+  if(!G){newGame(team);render();return;}
+  const t0=()=>gnow();
+  if(G.phase==='pre'){
+    const on=Object.values(G.p).filter(p=>p.st==='field').length;
+    if(!on){toast('Tap players to put your starters on the field first');return;}
+    snap();unpauseG();
+    const t=t0();G.startAt=t;G.phase='h1';
+    Object.values(G.p).forEach(pp=>{pp.since=t;if(pp.st==='field')openStint(pp,t);});
+  }else if(G.phase==='h1'){
+    snap();const t=t0();
+    Object.values(G.p).forEach(pp=>closeStint(pp,t));
+    G.htAt=t;pauseG();G.phase='ht';
+    toast('Halftime. Shift times reset when the 2nd half starts.');
+  }else if(G.phase==='ht'){
+    snap();unpauseG();
+    const t=t0();G.h2At=t;G.phase='h2';
+    Object.values(G.p).forEach(pp=>{pp.since=t;if(pp.st==='field')openStint(pp,t);});
+  }else if(G.phase==='h2'){
+    endGame();return;
+  }else if(G.phase==='final'){
+    if(!confirm('Start a new game? This clears the last game summary.'))return;
+    newGame(team);showView('game');
+  }
+  saveG();render();
+}
+function endGame(){
+  if(!G||!inProgress())return;
+  if(!confirm('End the game and see the summary?'))return;
+  snap();
+  const t=gnow();
+  Object.values(G.p).forEach(pp=>closeStint(pp,t));
+  G.endAt=t;pauseG();G.phase='final';
+  saveG();render();showView('summary');
+}
+function togglePause(){
+  if(!running())return;
+  snap();
+  if(G.paused)unpauseG();else pauseG();
+  saveG();render();
+}
+function undo(){
+  if(!undoStack.length){toast('Nothing to undo');return;}
+  G=parse(undoStack.pop());
+  saveG();render();toast('Undone');
+}
+function resetGame(){
+  if(!G)return;
+  if(!confirm('Reset this game? All shift and minute tracking for it is cleared.'))return;
+  const team=curTeam();G=null;undoStack=[];
+  if(team)newGame(team);else saveG();
+  render();
+}
+
+// ── KEEPER / WHO'S HERE SHEETS ─────────────────────────────
+function openKeeper(){
+  if(!G||G.phase==='final')return;
+  const ids=visibleIds();
+  const body=ids.map(id=>{const pp=G.p[id];return `<button class="pick${id===G.gkId?' sel':''}" onclick="setKeeper('${id}')">
+    <span class="num">${esc(pp.num)}</span><span class="nm">${esc(pp.name)}</span><small>${pp.st==='field'?'On field':'Bench'}</small></button>`;}).join('');
+  sheet('Who is in goal?',S.trackGK?'Keeper time is tracked like everyone else.':'The keeper is pinned at the top and left out of the shift sorting.',
+    body+`<button class="pick${!G.gkId?' sel':''}" onclick="setKeeper(null)"><span class="nm">No keeper set</span></button>`,
+    `<button class="btn" onclick="closeSheet()">Close</button>`);
+}
+function setKeeper(id){
+  snap();
+  const t=gnow();const old=G.gkId;
+  if(id&&id!==old){
+    const np=G.p[id];
+    if(np.st==='bench'){
+      np.st='field';np.since=t;if(running())openStint(np,t);
+      const op=old&&G.p[old];
+      if(op&&op.st==='field'){closeStint(op,t);op.st='bench';op.since=t;}
+    }
+  }
+  G.gkId=id;
+  saveG();closeSheet();render();
+}
+function openHere(){
+  if(!G||G.phase==='final')return;
+  const team=curTeam();
+  const body=team.roster.map(p=>{const id=String(p.id);const out=G.out.includes(id);
+    return `<button class="pick${out?' off':''}" onclick="toggleHere('${id}')"><span class="num">${esc(numStr(p))}</span><span class="nm">${esc(p.name)}</span><small>${out?'Not here':'Here'}</small></button>`;}).join('')
+    ||'<p class="note">No players on this team yet.</p>';
+  sheet("Who's here?",'Tap anyone who is missing or done for the day. They drop off the game screen.',body,`<button class="btn primary" onclick="closeSheet()">Done</button>`);
+}
+function toggleHere(id){
+  snap();
+  const pp=G.p[id];const t=gnow();
+  if(G.out.includes(id))G.out=G.out.filter(x=>x!==id);
+  else{
+    G.out.push(id);
+    if(pp&&pp.st==='field'){closeStint(pp,t);pp.st='bench';pp.since=t;}
+    if(G.gkId===id)G.gkId=null;
+  }
+  saveG();render();openHere();
+}
+
+// ── RENDER: GAME ───────────────────────────────────────────
+function visibleIds(){
+  const team=curTeam();
+  const inRoster=new Set(team?team.roster.map(p=>String(p.id)):[]);
+  return Object.keys(G.p).filter(id=>!G.out.includes(id)&&(inRoster.has(id)||G.p[id].st==='field'));
+}
+function render(){
+  S=Object.assign({},DEF,parse(localStorage.getItem(K.settings))||{});
+  const team=curTeam();
+  $('teamBtn').textContent=team?team.name:'No team';
+  if(team&&(!G||(G.teamId!==team.id&&!inProgress())))newGame(team);
+  if(team&&G&&G.teamId===team.id){syncPlayers(team);saveG();}
+  renderControls();
+  renderGame();
+  if($('view-summary').classList.contains('active'))renderSummary();
+  if($('view-settings').classList.contains('active'))renderSettings();
+  wake();
+}
+function renderControls(){
+  const ph=G?G.phase:'pre';
+  const label={pre:'Pre game',h1:'1st half',ht:'Halftime',h2:'2nd half',final:'Final'}[ph];
+  $('phase').textContent=label;
+  $('phase').className='phase'+(running()&&!G.paused?' live':'');
+  $('phaseBtn').textContent={pre:'Start game',h1:'Halftime',ht:'Start 2nd half',h2:'End game',final:'New game'}[ph];
+  $('phaseBtn').disabled=!curTeam();
+  $('pauseBtn').style.display=running()?'':'none';
+  $('pauseBtn').textContent=G&&G.paused?'Resume':'Pause';
+  $('pauseBtn').classList.toggle('on',!!(G&&G.paused&&running()));
+  $('undoBtn').disabled=!undoStack.length;
+  $('pausedBar').classList.toggle('show',!!(running()&&G.paused));
+}
+function renderGame(){
+  const body=$('gameBody');
+  const team=curTeam();
+  if(!team){
+    body.innerHTML=`<div class="empty">Add a team and its players to get started.<br><br><button class="btn primary" onclick="showView('settings')">Go to Settings</button></div>`;
+    return;
+  }
+  if(!G||G.teamId!==team.id){body.innerHTML=`<div class="empty">The team for the current game is no longer available.<br><br><button class="btn primary" onclick="resetGame()">Reset game</button></div>`;return;}
+  if(!team.roster.length){
+    body.innerHTML=`<div class="empty">${esc(team.name)} has no players yet.<br><br><button class="btn primary" onclick="showView('settings')">Add players</button></div>`;
+    return;
+  }
+  const ids=visibleIds();
+  const gk=G.gkId&&ids.includes(G.gkId)?G.gkId:null;
+  const pinGK=!S.trackGK&&gk&&G.p[gk].st==='field';
+  const bySince=(a,b)=>(G.p[a].since-G.p[b].since)||G.p[a].name.localeCompare(G.p[b].name);
+  const field=ids.filter(id=>G.p[id].st==='field'&&!(pinGK&&id===gk)).sort(bySince);
+  const bench=ids.filter(id=>G.p[id].st==='bench').sort(bySince);
+  const onCount=ids.filter(id=>G.p[id].st==='field').length;
+  const cls=onCount===S.onField?'':(onCount<S.onField?' low':' high');
+  const live=running();
+  const gkName=gk?G.p[gk].name:null;
+
+  const tile=(id,i,where)=>{
+    const pp=G.p[id];
+    let tag='';
+    if(live&&i===0)tag=where==='field'?'NEXT OFF':'NEXT ON';
+    return `<button class="tile" data-id="${id}" data-where="${where}" onclick="tapPlayer('${id}')">
+      ${tag?`<span class="tag">${tag}</span>`:''}
+      <span class="who">${pp.num?`<span class="num">${esc(pp.num)}</span>`:''}<span class="nm">${esc(pp.name)}</span>${id===gk&&!pinGK?' <span class="gktag">GK</span>':''}</span>
+      <span class="t"></span></button>`;
+  };
+  let h=`<div class="sechead"><h2>On field</h2><span class="count${cls}">${onCount}/${S.onField} on</span>
+    <button class="gkchip" onclick="openKeeper()">${gkName?'GK: '+esc(gkName):'Set GK'}</button></div>`;
+  if(pinGK){
+    const pp=G.p[gk];
+    h+=`<button class="gkrow" onclick="openKeeper()"><span class="gktag">GK</span>${pp.num?`<span class="num mono" style="color:var(--muted)">${esc(pp.num)}</span>`:''}<span class="nm">${esc(pp.name)}</span><span class="t" data-gk="${gk}"></span></button>`;
+  }
+  h+=field.length?`<div class="grid field">${field.map((id,i)=>tile(id,i,'field')).join('')}</div>`
+    :`<div class="empty">${G.phase==='pre'?'Tap players below to put your starters on the field.':'Nobody on the field. Tap a bench player to send them on.'}</div>`;
+  h+=`<div class="sechead"><h2>Bench</h2></div>`;
+  h+=bench.length?`<div class="grid bench">${bench.map((id,i)=>tile(id,i,'bench')).join('')}</div>`
+    :`<div class="empty">Bench is empty.</div>`;
+  if(G.phase!=='final'){
+    h+=`<div class="tools"><button class="btn sm" onclick="openHere()">Who's here</button>
+      ${inProgress()?`<button class="btn sm" onclick="endGame()">End game</button>`:''}
+      <button class="btn sm" onclick="resetGame()">Reset game</button></div>`;
+  }else{
+    h+=`<div class="tools"><button class="btn sm" onclick="showView('summary')">View summary</button></div>`;
+  }
+  body.innerHTML=h;
+  tick();
+}
+// Updates times and colors every second without reordering, so tiles never jump under a finger.
+function tick(){
+  if(!G)return;
+  const now=gnow();
+  const pre=G.phase==='pre';
+  document.querySelectorAll('#gameBody .tile[data-id]').forEach(el=>{
+    const pp=G.p[el.dataset.id];if(!pp)return;
+    const t=el.querySelector('.t');
+    if(pre){t.textContent=el.dataset.where==='field'?'Starter':'';el.classList.remove('warn','hot');return;}
+    const ms=now-pp.since;
+    t.textContent=fmt(ms);
+    if(el.dataset.where==='field'){
+      const isGK=el.dataset.id===G.gkId&&!S.trackGK;
+      el.classList.toggle('hot',!isGK&&ms>=S.red*1000);
+      el.classList.toggle('warn',!isGK&&ms>=S.yellow*1000&&ms<S.red*1000);
+    }
+  });
+  const gkEl=document.querySelector('#gameBody [data-gk]');
+  if(gkEl){const pp=G.p[gkEl.dataset.gk];gkEl.textContent=pre?'':fmt(now-pp.since);}
+}
+setInterval(()=>{if($('view-game').classList.contains('active'))tick();else if($('view-summary').classList.contains('active')&&running()&&!G.paused)renderSummary();},1000);
+
+// ── RENDER: SUMMARY ────────────────────────────────────────
+function renderSummary(){
+  const el=$('summaryBody');
+  if(!G||G.startAt==null){
+    el.innerHTML=`<div class="empty">No game yet. Start a game and the summary shows up here.</div>`;return;
+  }
+  const len=gameLen();
+  const rows=Object.entries(G.p).map(([id,pp])=>{
+    const tot=totalMs(pp);
+    const shifts=pp.stints.length;
+    const longest=pp.stints.reduce((a,s)=>Math.max(a,(s[1]??gnow())-s[0]),0);
+    return {id,name:pp.name,num:pp.num,tot,pct:len?Math.round(tot/len*100):0,shifts,longest,gk:id===G.gkId,out:G.out.includes(id)};
+  }).filter(r=>r.tot>0||!r.out).sort((a,b)=>b.tot-a.tot||a.name.localeCompare(b.name));
+  const d=new Date(G.date);
+  const status=G.phase==='final'?'Final':'In progress';
+  el.innerHTML=`
+    <div class="card"><h3>${esc(G.teamName)}</h3><div class="note">${d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'})} · ${status}</div></div>
+    <div class="stats">
+      <div class="stat"><b>${fmt(len)}</b><span>Game time</span></div>
+      <div class="stat"><b>${rows.filter(r=>r.tot>0).length}</b><span>Played</span></div>
+      <div class="stat"><b>${rows.reduce((a,r)=>a+r.shifts,0)}</b><span>Shifts</span></div>
+    </div>
+    <div class="card" style="padding:8px 10px">
+      <table><thead><tr><th>Player</th><th>Time</th><th>Share</th><th>Shifts</th><th>Longest</th></tr></thead>
+      <tbody>${rows.map(r=>`<tr class="${len&&r.pct<50?'under':''}"><td>${r.num?`<span style="color:var(--muted);font-family:'DM Mono',monospace;font-size:12px">${esc(r.num)}</span> `:''}${esc(r.name)}${r.gk?' <span class="gktag">GK</span>':''}</td>
+        <td>${fmt(r.tot)}</td><td>${r.pct}%</td><td>${r.shifts}</td><td>${fmt(r.longest)}</td></tr>`).join('')}</tbody></table>
+      <p class="note" style="margin-top:8px">Players under 50% of game time are highlighted. Pauses and halftime are not counted.</p>
+    </div>
+    <div class="tools">
+      <button class="btn sm" onclick="copySummary()">Copy summary</button>
+      ${G.phase==='final'?`<button class="btn sm primary" style="flex:0" onclick="phaseAction()">New game</button>`:''}
+    </div>`;
+}
+function copySummary(){
+  const len=gameLen();
+  const lines=[`${G.teamName} · ${new Date(G.date).toLocaleDateString()} · game time ${fmt(len)}`];
+  Object.values(G.p).map(pp=>({pp,tot:totalMs(pp)})).filter(x=>x.tot>0).sort((a,b)=>b.tot-a.tot)
+    .forEach(({pp,tot})=>lines.push(`${pp.num?'#'+pp.num+' ':''}${pp.name}: ${fmt(tot)} (${len?Math.round(tot/len*100):0}%, ${plural(pp.stints.length,'shift')})`));
+  const txt=lines.join('\n');
+  (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast('Summary copied'),()=>{prompt('Copy the summary:',txt);});
+}
+
+// ── RENDER: SETTINGS ───────────────────────────────────────
+function renderSettings(){
+  const teams=readTeams();
+  const team=curTeam(teams);
+  const shared=S.share;
+  const sgTeams=readShared();
+  const el=$('settingsBody');
+  el.innerHTML=`
+  <div class="card">
+    <h3>Teams</h3>
+    <div>${teams.length?teams.map(t=>`<div class="teamitem${team&&t.id===team.id?' cur':''}">
+        <span class="nm" onclick="switchTeam('${t.id}')" style="cursor:pointer">${esc(t.name)}</span>
+        <small>${plural(t.roster.length,'player')}</small>
+        <button class="x" title="Rename" onclick="renameTeam('${t.id}')">✎</button>
+        <button class="x" title="Delete" onclick="deleteTeam('${t.id}')">✕</button></div>`).join('')
+      :'<p class="note">No teams yet. Add your first one below.</p>'}</div>
+    <div class="addrow" style="margin-top:10px;margin-bottom:0">
+      <input type="text" id="newTeam" class="nmi" placeholder="New team name" onkeydown="if(event.key==='Enter')addTeam()">
+      <button class="btn" onclick="addTeam()">Add</button>
+    </div>
+    ${shared?'<p class="note" style="margin-top:8px">Teams are shared with SubGo, so changes here show up there too.</p>':''}
+  </div>
+
+  ${team?`<div class="card">
+    <h3>Roster: ${esc(team.name)}</h3>
+    <div class="addrow">
+      <input type="number" id="addNum" class="n" placeholder="#" inputmode="numeric" min="0" max="999">
+      <input type="text" id="addName" class="nmi" placeholder="First name" onkeydown="if(event.key==='Enter')addPlayer()">
+      <button class="btn" onclick="addPlayer()">Add</button>
+    </div>
+    <div class="plist">${team.roster.length?team.roster.map(p=>`<div class="pitem">
+        <span class="num">${esc(numStr(p))}</span><span class="nm" onclick="editPlayer(${JSON.stringify(p.id)})" style="cursor:pointer">${esc(p.name)}</span>
+        <button class="x" title="Remove" onclick="removePlayer(${JSON.stringify(p.id)})">✕</button></div>`).join('')
+      :'<p class="note">No players yet. A first name, a jersey number, or both is plenty.</p>'}</div>
+  </div>`:''}
+
+  <div class="card">
+    <h3>Game</h3>
+    <div class="row"><div class="lbl">Players on field<small>Including the keeper. 7 for 7v7 indoor.</small></div>
+      <div class="stepper"><button onclick="stepSet('onField',-1)">−</button><span class="v">${S.onField}</span><button onclick="stepSet('onField',1)">+</button></div></div>
+    <div class="row"><div class="lbl">Yellow warning<small>A field tile turns yellow after this long.</small></div>
+      <div class="stepper"><button onclick="stepSet('yellow',-30)">−</button><span class="v">${fmtSet(S.yellow)}</span><button onclick="stepSet('yellow',30)">+</button></div></div>
+    <div class="row"><div class="lbl">Red warning<small>Time for a break.</small></div>
+      <div class="stepper"><button onclick="stepSet('red',-30)">−</button><span class="v">${fmtSet(S.red)}</span><button onclick="stepSet('red',30)">+</button></div></div>
+    <div class="row"><div class="lbl">Track keeper time<small>Off: the keeper is pinned at the top with no warnings. On: the keeper is sorted and warned like everyone else.</small></div>
+      <label class="switch"><input type="checkbox" ${S.trackGK?'checked':''} onchange="setFlag('trackGK',this.checked)"><span></span></label></div>
+    <div class="row"><div class="lbl">Keep screen on<small>Stops the phone from sleeping during a game.</small></div>
+      <label class="switch"><input type="checkbox" ${S.wake?'checked':''} onchange="setFlag('wake',this.checked)"><span></span></label></div>
+  </div>
+
+  <div class="card">
+    <h3>SubGo</h3>
+    <div class="row"><div class="lbl">Share teams with SubGo<small>Both apps use the same teams and rosters on this phone and browser. SubGo's saved games are never touched.</small></div>
+      <label class="switch"><input type="checkbox" ${shared?'checked':''} onchange="toggleShare(this)"><span></span></label></div>
+    ${!shared?`<div class="row"><div class="lbl">Import team from SubGo<small>${sgTeams.length?`Copies a team once. ${plural(sgTeams.length,'team')} found.`:'No SubGo teams found on this phone and browser.'}</small></div>
+      <button class="btn sm" ${sgTeams.length?'':'disabled'} onclick="openImport()">Import</button></div>`:''}
+    <a class="linkcard row" href="../subgo/"><div class="lbl">Need positions, score and game time? <span style="color:var(--accent)">Try SubGo</span><small>The full substitution and game tracker.</small></div><span>›</span></a>
+  </div>
+
+  <div class="card">
+    <h3>How it works</h3>
+    <p class="note">Tap a player to move them between the field and the bench. Field players are sorted by how long they have been on, so the top tile is who needs a break next. Bench players are sorted by rest, so the top tile is the most rested. A sub is two taps: top field tile, then top bench tile.</p>
+    <p class="note" style="margin-top:8px">Use Pause for long stoppages, and Halftime between halves. Shift times restart when the 2nd half starts. Total minutes for each player are on the Summary tab. Everything stays on this device; there is no account.</p>
+  </div>
+  <p class="foot">ShiftTap v${VERSION} · © 2026 Joseph Warren · STLDev · <a href="https://stldev.com/">stldev.com</a></p>`;
+}
+function stepSet(k,d){
+  if(k==='onField')S.onField=Math.min(11,Math.max(3,S.onField+d));
+  if(k==='yellow'){S.yellow=Math.max(30,S.yellow+d);if(S.red<=S.yellow)S.red=S.yellow+30;}
+  if(k==='red'){S.red=Math.max(S.yellow+30,S.red+d);}
+  saveS();render();
+}
+function setFlag(k,v){S[k]=v;saveS();render();}
+
+function guardGame(msg){
+  if(inProgress()){toast(msg||'Finish or reset the current game first');return true;}
+  return false;
+}
+function switchTeam(id){
+  const team=curTeam();
+  if(team&&team.id===id)return;
+  if(guardGame())return;
+  localStorage.setItem(K.cur,id);
+  G=null;undoStack=[];saveG();
+  render();closeSheet();
+}
+function addTeam(){
+  const name=$('newTeam').value.trim();
+  if(!name){toast('Enter a team name');return;}
+  const id=mutateTeams(arr=>{const id=newTeamId(arr);arr.push({id,name,roster:[],games:[]});return id;});
+  if(!inProgress()){localStorage.setItem(K.cur,id);G=null;undoStack=[];saveG();}
+  render();
+  setTimeout(()=>{const n=$('addName');if(n)n.focus();},50);
+}
+function renameTeam(id){
+  const t=readTeams().find(x=>x.id===id);if(!t)return;
+  const name=prompt('Rename team:',t.name);
+  if(!name||!name.trim())return;
+  mutateTeams(arr=>{const x=arr.find(y=>y.id===id);if(x)x.name=name.trim();});
+  render();
+}
+function deleteTeam(id){
+  const teams=readTeams();const t=teams.find(x=>x.id===id);if(!t)return;
+  if(G&&G.teamId===id&&inProgress()){toast('Finish or reset the current game first');return;}
+  if(S.share){
+    if(teams.length<=1){toast('SubGo needs at least one team, so the last shared team cannot be deleted');return;}
+    const g=(t.games||[]).length;
+    if(!confirm(`Delete "${t.name}"? Teams are shared, so this also deletes it from SubGo${g?`, including ${plural(g,'saved game')}`:''}. This cannot be undone.`))return;
+  }else if(!confirm(`Delete "${t.name}"? This cannot be undone.`))return;
+  mutateTeams(arr=>{const i=arr.findIndex(x=>x.id===id);if(i>=0)arr.splice(i,1);});
+  if(G&&G.teamId===id){G=null;undoStack=[];saveG();}
+  render();
+}
+function addPlayer(){
+  const team=curTeam();if(!team)return;
+  const num=$('addNum').value.trim();
+  let name=$('addName').value.trim();
+  if(!name&&!num){toast('Enter a first name or a number');return;}
+  if(!name)name='#'+num;
+  mutateTeams(arr=>{const t=arr.find(x=>x.id===team.id);if(!t)return;const used=allPlayerIds(arr);
+    t.roster.push({id:newPlayerId(used),num:num||'—',name});});
+  render();
+  const n=$('addName');if(n){n.focus();}
+}
+function editPlayer(pid){
+  const team=curTeam();const p=team&&team.roster.find(x=>x.id===pid);if(!p)return;
+  const name=prompt('Player name:',p.name);
+  if(name===null)return;
+  const num=prompt('Jersey number (leave blank for none):',numStr(p));
+  if(num===null)return;
+  const nm=name.trim()||(num.trim()?'#'+num.trim():p.name);
+  mutateTeams(arr=>{const t=arr.find(x=>x.id===team.id);const q=t&&t.roster.find(x=>x.id===pid);if(q){q.name=nm;q.num=num.trim()||'—';}});
+  render();
+}
+function removePlayer(pid){
+  const team=curTeam();const p=team&&team.roster.find(x=>x.id===pid);if(!p)return;
+  if(G&&inProgress()&&G.p[String(pid)]&&G.p[String(pid)].st==='field'){toast('Sub them off before removing them');return;}
+  if(!confirm(`Remove ${p.name}?`))return;
+  mutateTeams(arr=>{const t=arr.find(x=>x.id===team.id);if(t)t.roster=t.roster.filter(x=>x.id!==pid);});
+  if(G&&G.phase==='pre'){delete G.p[String(pid)];if(G.gkId===String(pid))G.gkId=null;saveG();}
+  render();
+}
+
+// ── SUBGO SHARING ──────────────────────────────────────────
+function toggleShare(input){
+  const want=input.checked;
+  if(inProgress()){input.checked=!want;toast('Finish or reset the current game before changing this');return;}
+  if(want)enableShare();else disableShare();
+  render();
+}
+function enableShare(){
+  const local=readLocal();
+  const shared=readShared();
+  const used=allPlayerIds(shared.concat(local));
+  let cur=localStorage.getItem(K.cur);
+  if(local.length&&confirm(`Add your ${plural(local.length,'ShiftTap team')} to SubGo too?\n\nOK = add them\nCancel = only use SubGo's teams`)){
+    local.forEach(lt=>{
+      const match=shared.find(s=>norm(s.name)===norm(lt.name));
+      if(match&&confirm(`SubGo already has a team named "${match.name}".\n\nOK = merge the rosters into one team\nCancel = keep both teams`)){
+        mergeRoster(match,lt.roster,used);
+        if(cur===lt.id)cur=match.id;
+        return;
+      }
+      const id=shared.some(s=>s.id===lt.id)?newTeamId(shared):lt.id;
+      const nt={id,name:match?lt.name+' (ShiftTap)':lt.name,roster:[],games:[]};
+      mergeRoster(nt,lt.roster,used);
+      shared.push(nt);
+      if(cur===lt.id)cur=id;
+    });
+  }
+  localStorage.setItem(SUBGO_TEAMS,JSON.stringify(shared));
+  S.share=true;S.askedShare=true;saveS();
+  if(cur)localStorage.setItem(K.cur,cur);
+  G=null;undoStack=[];saveG();
+  toast('Teams are now shared with SubGo');
+}
+function disableShare(){
+  // Keep a private copy of the shared teams, plus any ShiftTap teams that were never shared.
+  const shared=readShared();
+  const local=readLocal();
+  const copy=shared.map(t=>({id:t.id,name:t.name,roster:JSON.parse(JSON.stringify(t.roster||[])),games:[]}));
+  local.forEach(lt=>{if(!copy.some(c=>c.id===lt.id||norm(c.name)===norm(lt.name)))copy.push(lt);});
+  localStorage.setItem(K.teams,JSON.stringify(copy));
+  S.share=false;saveS();
+  G=null;undoStack=[];saveG();
+  toast('ShiftTap now keeps its own copy of your teams');
+}
+function openImport(){
+  const sg=readShared();
+  sheet('Import team from SubGo','Copies the roster once. Later changes in either app stay separate.',
+    sg.map(t=>`<button class="pick" onclick="importTeam('${esc(t.id)}')"><span class="nm">${esc(t.name)}</span><small>${plural((t.roster||[]).length,'player')}</small></button>`).join(''),
+    `<button class="btn" onclick="closeSheet()">Cancel</button>`);
+}
+function importTeam(id){
+  const src=readShared().find(t=>t.id===id);if(!src)return;
+  const local=readLocal();
+  const used=allPlayerIds(local);
+  const match=local.find(t=>norm(t.name)===norm(src.name));
+  let target;
+  if(match&&confirm(`You already have a team named "${match.name}".\n\nOK = merge the SubGo roster into it\nCancel = add it as a separate team`))target=match;
+  else{target={id:newTeamId(local),name:match?src.name+' (SubGo)':src.name,roster:[],games:[]};local.push(target);}
+  const added=mergeRoster(target,src.roster,used);
+  localStorage.setItem(K.teams,JSON.stringify(local));
+  if(!inProgress()){localStorage.setItem(K.cur,target.id);G=null;undoStack=[];saveG();}
+  closeSheet();render();
+  toast(`Imported ${plural(added,'player')} into ${target.name}`);
+}
+function maybeAskShare(){
+  if(S.askedShare||S.share)return;
+  const sg=readShared().filter(t=>(t.roster||[]).length);
+  if(!sg.length)return;
+  S.askedShare=true;saveS();
+  sheet(`Found ${plural(sg.length,'team')} in SubGo`,
+    `${sg.map(t=>esc(t.name)).join(', ')}. Share teams between both apps? Rosters will match automatically. You can change this any time in Settings.`,'',
+    `<button class="btn" onclick="closeSheet()">Not now</button><button class="btn primary" onclick="closeSheet();enableShare();render();">Share teams</button>`);
+}
+
+// ── VIEWS, SHEETS, TOAST, WAKE LOCK ────────────────────────
+function showView(v){
+  document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id==='view-'+v));
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.v===v));
+  $('ctrl').style.display=v==='game'?'':'none';
+  if(v==='summary')renderSummary();
+  if(v==='settings')renderSettings();
+  if(v==='game')renderGame();
+  window.scrollTo(0,0);
+}
+function openTeamPicker(){
+  const teams=readTeams();const team=curTeam(teams);
+  sheet('Choose team',inProgress()?'Finish or reset the current game to switch teams.':'',
+    teams.map(t=>`<button class="pick${team&&t.id===team.id?' sel':''}" onclick="switchTeam('${esc(t.id)}')"><span class="nm">${esc(t.name)}</span><small>${plural(t.roster.length,'player')}</small></button>`).join('')
+    ||'<p class="note">No teams yet.</p>',
+    `<button class="btn" onclick="closeSheet();showView('settings')">Manage teams</button><button class="btn" onclick="closeSheet()">Close</button>`);
+}
+function sheet(title,note,body,acts){
+  $('sheetTitle').textContent=title;$('sheetNote').innerHTML=note||'';
+  $('sheetBody').innerHTML=body||'';$('sheetBody').style.display=body?'':'none';
+  $('sheetActs').innerHTML=acts||'';$('overlay').classList.add('show');
+}
+function closeSheet(){$('overlay').classList.remove('show');}
+let toastT;
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2200);}
+
+let wl=null;
+async function wake(){
+  const want=S.wake&&inProgress()&&document.visibilityState==='visible'&&('wakeLock' in navigator);
+  if(want&&!wl){try{wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null;});}catch(e){wl=null;}}
+  else if(!want&&wl){try{await wl.release();}catch(e){}wl=null;}
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')render();else wake();});
+window.addEventListener('storage',e=>{if([K.settings,K.teams,SUBGO_TEAMS].includes(e.key))render();});
+
+render();
+maybeAskShare();
+</script>
+</body>
+</html>

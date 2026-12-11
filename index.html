@@ -7,7 +7,7 @@
   <title>STL Soccer Dev Lab | Free Coaching Apps + AI Guides for Youth Soccer</title>
 
   <!-- SEO -->
-  <meta name="description" content="Free soccer software from St. Louis: SubGo substitution tracker, MatchTap live match stats, PointTap training points tracker, and the FlappyBall and Pitch Invasion arcade games, plus coaching guides built around using AI as an assistant coach. Made by a coach." />
+  <meta name="description" content="Free soccer software from St. Louis: SubGo substitution tracker, MatchTap live match stats, PointTap training points tracker, ShiftTap indoor shift timer, and the FlappyBall and Pitch Invasion arcade games, plus coaching guides built around using AI as an assistant coach. Made by a coach." />
   <link rel="canonical" href="https://stldev.com/" />
   <meta name="robots" content="index, follow, max-image-preview:large" />
   <meta name="author" content="Joseph Warren" />
@@ -18,7 +18,7 @@
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="STL Soccer Dev Lab" />
   <meta property="og:title" content="STL Soccer Dev Lab | Free Coaching Apps + AI Guides for Youth Soccer" />
-  <meta property="og:description" content="Free soccer software built in St. Louis: SubGo, MatchTap, PointTap, FlappyBall, and Pitch Invasion, plus coaching guides built around using AI as an assistant coach." />
+  <meta property="og:description" content="Free soccer software built in St. Louis: SubGo, MatchTap, PointTap, ShiftTap, FlappyBall, and Pitch Invasion, plus coaching guides built around using AI as an assistant coach." />
   <meta property="og:url" content="https://stldev.com/" />
   <meta property="og:locale" content="en_US" />
   <meta property="og:image" content="https://stldev.com/og-image.png" />
@@ -28,7 +28,7 @@
   <!-- Twitter / X card -->
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="STL Soccer Dev Lab | Free Coaching Apps + AI Guides for Youth Soccer" />
-  <meta name="twitter:description" content="Free soccer software built in St. Louis: SubGo, MatchTap, PointTap, FlappyBall, and Pitch Invasion, plus coaching guides built around using AI as an assistant coach." />
+  <meta name="twitter:description" content="Free soccer software built in St. Louis: SubGo, MatchTap, PointTap, ShiftTap, FlappyBall, and Pitch Invasion, plus coaching guides built around using AI as an assistant coach." />
   <meta name="twitter:image" content="https://stldev.com/og-image.png" />
 
   <!-- Structured data (JSON-LD) -->
@@ -84,6 +84,16 @@
         "name": "PointTap",
         "url": "https://stldev.com/pointtap/",
         "description": "Track points for each player during a training activity and see who finished on top. Works offline and installs like an app.",
+        "applicationCategory": "SportsApplication",
+        "operatingSystem": "Web",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "author": { "@id": "https://stldev.com/#organization" }
+      },
+      {
+        "@type": "SoftwareApplication",
+        "name": "ShiftTap",
+        "url": "https://stldev.com/shifttap/",
+        "description": "Shift timer for indoor soccer coaches. See who has been on the field the longest and who is most rested, with one tap per sub.",
         "applicationCategory": "SportsApplication",
         "operatingSystem": "Web",
         "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
@@ -602,6 +612,7 @@
       <li><a href="./PitchInvasion/">Pitch Invasion</a></li>
       <li><a href="./matchtap/">MatchTap</a></li>
       <li><a href="./pointtap/">PointTap</a></li>
+      <li><a href="./shifttap/">ShiftTap</a></li>
       <li><a href="./guides/">Guides</a></li>
       <li><a href="#about">About</a></li>
     </ul>
@@ -636,6 +647,7 @@
       <div class="ticker-item"><span>&bull;</span> SubGo App</div>
       <div class="ticker-item"><span>&bull;</span> MatchTap App</div>
       <div class="ticker-item"><span>&bull;</span> PointTap App</div>
+      <div class="ticker-item"><span>&bull;</span> ShiftTap App</div>
       <div class="ticker-item"><span>&bull;</span> Pitch Invasion Game</div>
       <div class="ticker-item"><span>&bull;</span> Open Source</div>
       <div class="ticker-item"><span>&bull;</span> Built in St. Louis</div>
@@ -645,6 +657,7 @@
       <div class="ticker-item"><span>&bull;</span> SubGo App</div>
       <div class="ticker-item"><span>&bull;</span> MatchTap App</div>
       <div class="ticker-item"><span>&bull;</span> PointTap App</div>
+      <div class="ticker-item"><span>&bull;</span> ShiftTap App</div>
       <div class="ticker-item"><span>&bull;</span> Pitch Invasion Game</div>
       <div class="ticker-item"><span>&bull;</span> Open Source</div>
       <div class="ticker-item"><span>&bull;</span> Built in St. Louis</div>
@@ -708,6 +721,17 @@
           the activity ends.
         </p>
         <div class="card-arrow">Launch PointTap &rarr;</div>
+      </a>
+
+      <a href="./shifttap/" class="card">
+        <div class="card-tag">New</div>
+        <h3>ShiftTap</h3>
+        <p>
+          A shift timer for indoor soccer. Tap players on and off as you sub
+          on the fly, and see at a glance who has been out there the longest
+          and who is rested and ready to go.
+        </p>
+        <div class="card-arrow">Launch ShiftTap &rarr;</div>
       </a>
 
       <a href="./guides/" class="card">

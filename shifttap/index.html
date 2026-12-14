@@ -13,11 +13,14 @@
 <meta property="og:title" content="ShiftTap | Indoor Soccer Shift Timer for Coaches">
 <meta property="og:description" content="See who has been on the field the longest and who is rested. One tap per sub. Free, no account needed.">
 <meta property="og:url" content="https://stldev.com/shifttap/">
+<meta property="og:image" content="https://stldev.com/shifttap/icon-512.png">
 <meta name="theme-color" content="#00004a">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2300004a'/%3E%3Ccircle cx='32' cy='34' r='18' fill='none' stroke='%2347d7ff' stroke-width='5'/%3E%3Cpath d='M32 34V22' stroke='%2347d7ff' stroke-width='5' stroke-linecap='round'/%3E%3Crect x='26' y='6' width='12' height='6' rx='2' fill='%2347d7ff'/%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
 <!-- Google Analytics -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-XTR1SLXSTX"></script>
 <script>
@@ -202,12 +205,12 @@
 <div class="toast" id="toast"></div>
 
 <script>
-// ShiftTap v1.0.0 · STLDev · stldev.com
+// ShiftTap v1.0.1 · STLDev · stldev.com
 // Storage keys. ShiftTap keeps its own keys (st_*). When "Share teams with SubGo"
 // is on, teams are read from and written to SubGo's sc_teams list instead. ShiftTap only
 // ever changes a team's name and roster there; SubGo's saved games and any other fields
 // are left exactly as they were.
-const VERSION='1.0.0';
+const VERSION='1.0.1';
 const K={settings:'st_settings',teams:'st_teams',cur:'st_currentTeamId',game:'st_game'};
 const SUBGO_TEAMS='sc_teams';
 const DEF={onField:7,yellow:180,red:300,trackGK:false,wake:true,share:false,askedShare:false};
@@ -822,6 +825,7 @@ window.addEventListener('storage',e=>{if([K.settings,K.teams,SUBGO_TEAMS].includ
 
 render();
 maybeAskShare();
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}
 </script>
 </body>
 </html>
